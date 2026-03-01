@@ -1,0 +1,9 @@
+enum ReviewPermission {
+  GET_REVIEWS = 'GET_REVIEWS',
+  GET_REVIEW = 'GET_REVIEW',
+  CREATE_REVIEW = 'CREATE_REVIEW',
+  UPDATE_REVIEW = 'UPDATE_REVIEW',
+  EXPORT_REVIEWS = 'EXPORT_REVIEWS',
+}
+
+export default ReviewPermission;

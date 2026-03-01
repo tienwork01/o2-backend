@@ -1,0 +1,764 @@
+
+syntax = "proto3";
+package communication;
+
+import "thirdparty/protovalidate/validate/validate.proto";
+
+service ClinicServices {
+    rpc getPrescriptionByCode (GetPrescriptionByCodeRequest) returns (GetPrescriptionByCodeResponse);
+    rpc getPrescriptionByVisitId (GetPrescriptionByVisitIdRequest) returns (GetPrescriptionByVisitIdResponse);
+    rpc getPrescriptionsByCodes (GetPrescriptionsByCodesRequest) returns (GetPrescriptionsByCodesResponse);
+    rpc updateActualPurchaseQuantityInPrescription (UpdateActualPurchaseQuantityInPrescriptionRequest) returns (UpdateActualPurchaseQuantityInPrescriptionResponse);
+    rpc createServiceWallets (CreateServiceWalletsRequest) returns (CreateServiceWalletsResponse);
+    rpc deleteServiceWalletsByIds (DeleteServiceWalletsRequest) returns (DeleteServiceWalletsResponse);
+    rpc getListSingleServiceWallets (GetListSingleServiceWalletsGrpcRequest) returns (GetListSingleServiceWalletsGrpcResponse);
+    rpc getListComboServiceWalletsGrpc (GetListComboServiceWalletsGrpcRequest) returns (GetListComboServiceWalletsGrpcResponse);
+    rpc updateQuantitiesInServiceWalletsGrpc (UpdateQuantitiesInServiceWalletsGrpcRequest) returns (UpdateQuantitiesInServiceWalletsGrpcResponse);
+    rpc getAllVisitImagesByCustomerId (GetAllVisitImagesByCustomerIdRequest) returns (GetAllVisitImagesByCustomerIdResponse);
+    rpc findMostRecentCheckupByCustomerId (FindMostRecentCheckupByCustomerIdRequest) returns (FindMostRecentCheckupByCustomerIdResponse);
+    rpc findVisitCountByCustomerIds(FindVisitCountByCustomerIdsRequest) returns (FindVisitCountByCustomerIdsResponse);
+    rpc findCheckupCountByCustomerIds(FindCheckupCountByCustomerIdsRequest) returns (FindCheckupCountByCustomerIdsResponse);
+    rpc createPrescriptionItems(CreatePrescriptionItemsRequest) returns (CreatePrescriptionItemsResponse);
+    rpc deletePrescriptionAdditionalItems(DeletePrescriptionAdditionalItemsRequest) returns (DeletePrescriptionAdditionalItemsResponse);
+    rpc findCurrentVisitMovement(FindCurrentVisitMovementRequest) returns (FindCurrentVisitMovementResponse);
+    rpc findVisitMovement(FindVisitMovementRequest) returns (FindVisitMovementResponse);
+    rpc getProductsByOrderIdAndProductIds (GetProductsByOrderIdAndProductIdsRequest) returns (GetProductsByOrderIdAndProductIdsResponse);
+    rpc updateIsFormFilled (UpdateIsFormFilledRequest) returns (UpdateIsFormFilledResponse);
+    rpc getListServiceWalletForRollbackGrpc (GetListServiceWalletForRollbackGrpcRequest) returns (GetListServiceWalletForRollbackGrpcResponse);
+    rpc rollbackQuantitiesInServiceWalletsGrpc (RollbackQuantitiesInServiceWalletsGrpcRequest) returns (RollbackQuantitiesInServiceWalletsGrpcResponse);
+    rpc updateStaff (UpdateStaffRequest) returns (UpdateStaffResponse);
+    rpc getVisitById (GetVisitByIdRequest) returns (GetVisitByIdResponse);
+    rpc getListVisitIdHistoryByCustomerId (GetListVisitIdHistoryByCustomerIdRequest) returns (GetListVisitIdHistoryByCustomerIdResponse);
+    rpc findLatestVisitByCustomerId (FindLatestVisitByCustomerIdRequest) returns (FindLatestVisitByCustomerIdResponse);
+    rpc getListVisitsByCustomerId (GetListVisitsByCustomerIdRequest) returns (GetListVisitsByCustomerIdResponse);
+    rpc getListVisitsByCustomerIdSearchStaffName (GetListVisitsByCustomerIdSearchStaffNameRequest) returns (GetListVisitsByCustomerIdSearchStaffNameResponse);
+    rpc updateVisitCashier (UpdateVisitCashierRequest) returns (UpdateVisitCashierResponse);
+    rpc updateCustomerStaffAssignment (UpdateCustomerStaffAssignmentRequest) returns (UpdateCustomerStaffAssignmentResponse);
+    rpc updateVisitClinicalInfo (UpdateVisitClinicalInfoRequest) returns (UpdateVisitClinicalInfoResponse);
+    rpc setStaffActiveStatus (SetStaffActiveStatusRequest) returns (SetStaffActiveStatusResponse);
+    rpc updateAdviceNurseInServiceWallet (UpdateAdviceNurseInServiceWalletRequest) returns (UpdateAdviceNurseInServiceWalletResponse);
+    rpc updateCheckupFormFileUrl (UpdateCheckupFormFileUrlRequest) returns (UpdateCheckupFormFileUrlResponse);
+    rpc updateIsInformationFormFilledByPharmacist (UpdateIsInformationFormFilledByPharmacistRequest) returns (UpdateIsInformationFormFilledByPharmacistResponse);
+    rpc getListVisitByVisitIds (GetListVisitByVisitIdsRequest) returns (GetListVisitByVisitIdsResponse);
+  }
+
+message GetPrescriptionByCodeRequest {
+    int32 platformId = 1;
+    string prescriptionCode = 2;
+}
+
+
+message GetPrescriptionByCodeResponse {
+    Prescription prescription = 1;
+  
+    message Prescription {
+      int32 id = 1;
+      int32 platformId = 2;
+      string code = 3;
+      int32 visitId = 4;
+      int32 branchId = 5;
+      int32 warehouseId = 6;
+      int64 totalEstimatedPrice = 7;
+      int32 createdById = 8;
+      string createdByName = 9;
+      bool isActive = 10;
+      string createdAt = 11;
+      string updatedAt = 12;
+      repeated PrescriptionItem items = 13;
+  
+      message PrescriptionItem {
+        int32 id = 1;
+        int32 platformId = 2;
+        int32 prescriptionId = 3;
+        int32 productId = 4;
+        string productName = 5;
+        string sku = 6;
+        int32 uomId = 7;
+        string uomName = 8;
+        int32 sellingPrice = 9;
+        int32 quantity = 10;
+        int64 actualPurchaseQuantity = 11;
+        string morningDosage = 12;
+        string noonDosage = 13;
+        string afternoonDosage = 14;
+        string eveningDosage = 15;
+        string usageInstructions = 16;
+        string doctorNotes = 17;
+        bool isActive = 18;
+        string createdAt = 19;
+        string updatedAt = 20;
+        repeated Component components = 21;
+        bool isAdditionalItemFromOrder = 22;
+
+        message Component {
+          int32 selectedIndex = 1;
+          repeated Option options = 2;
+
+          message Option {
+            int32 productId = 1;
+            string productName = 2;
+            string sku = 3;
+            int32 quantity = 4;
+          }
+        }
+      }
+    }
+  }
+
+message GetPrescriptionByVisitIdRequest {
+    int32 platformId = 1;
+    int32 visitId = 2;
+}
+
+message GetPrescriptionByVisitIdResponse {
+    Prescription prescription = 1;
+  
+    message Prescription {
+      int32 id = 1;
+      int32 platformId = 2;
+      string code = 3;
+      int32 visitId = 4;
+      int32 branchId = 5;
+      int32 warehouseId = 6;
+      int64 totalEstimatedPrice = 7;
+      int32 createdById = 8;
+      string createdByName = 9;
+      bool isActive = 10;
+      string createdAt = 11;
+      string updatedAt = 12;
+      repeated PrescriptionItem items = 13;
+      string branchName = 14;
+      string integrationBaseCode = 15;
+  
+      message PrescriptionItem {
+        int32 id = 1;
+        int32 platformId = 2;
+        int32 prescriptionId = 3;
+        int32 productId = 4;
+        string productName = 5;
+        string sku = 6;
+        int32 uomId = 7;
+        string uomName = 8;
+        int32 sellingPrice = 9;
+        int32 quantity = 10;
+        int64 actualPurchaseQuantity = 11;
+        string morningDosage = 12;
+        string noonDosage = 13;
+        string afternoonDosage = 14;
+        string eveningDosage = 15;
+        string usageInstructions = 16;
+        string doctorNotes = 17;
+        bool isActive = 18;
+        string createdAt = 19;
+        string updatedAt = 20;
+        string medicineType = 21;
+        bool isAdditionalItemFromOrder = 22;
+        DosageUnit dosageUnit = 23;
+
+        message DosageUnit {
+          int32 id = 1;
+          string name = 2;
+        }
+      }
+    }
+  }
+
+message GetPrescriptionsByCodesRequest {
+    int32 platformId = 1;
+    repeated string codes = 2;
+}
+
+
+message GetPrescriptionsByCodesResponse {
+    repeated Prescription prescriptions = 1;
+  
+    message Prescription {
+      int32 visitId = 1;
+      string code = 2;
+      repeated PrescriptionItem items = 3;
+      int32 createdById = 4;
+      string createdByName = 5;
+      int32 branchId = 6;
+  
+      message PrescriptionItem {
+        int32 productId = 1;
+      }
+    }
+  }
+
+
+  message CreateServiceWalletsRequest {
+    int32 platformId = 1;
+    string prescriptionCode = 2;
+    repeated Body body = 3;
+
+    message Body {
+      int32 customerId = 1;
+      string customerName = 2;
+      string customerPhone = 3;
+      int32 productId = 4;
+      string productName = 5;
+      int32 comboId = 6;
+      string comboName = 7;
+      int32 availableQuantity = 8;
+      string doctorNotes = 9;
+      string adviceNurse = 10;
+      int32 orderId = 11;
+    }
+}
+
+message UpdateActualPurchaseQuantityInPrescriptionRequest {
+  int32 platformId = 1;
+  string prescriptionCode = 2;
+  repeated Body body = 3;
+  string operation = 4;
+  
+  message Body {
+    int32 productId = 1;
+    int32 actualPurchaseQuantity = 2;
+  }
+}
+
+message UpdateActualPurchaseQuantityInPrescriptionResponse {
+  string updatedPrescriptionCode = 1;
+}
+
+message CreateServiceWalletsResponse {
+  repeated int32 createdServiceWalletIds = 1;
+}
+
+message DeleteServiceWalletsRequest {
+  int32 platformId = 1;
+  repeated int32 serviceWalletIds = 2;
+}
+
+message DeleteServiceWalletsResponse {
+  repeated int32 deletedServiceWalletIds = 1;
+}
+
+message GetListSingleServiceWalletsGrpcRequest {
+  int32 platformId = 1;
+  Filter filter = 2;
+  
+  message Filter {
+    int32 customerId = 1;
+    int32 orderId = 2;
+    repeated int32 productIds = 3;
+  }
+}
+
+message GetListSingleServiceWalletsGrpcResponse {
+  repeated SingleServiceWallet singleServiceWallets = 1;
+  
+  message SingleServiceWallet {
+    int32 id = 1;
+    int32 platformId = 2;
+    int32 customerId = 3;
+    string customerName = 4;
+    string customerPhone = 5;
+    int32 productId = 6;
+    string productName = 7;
+    int32 comboId = 8;
+    string comboName = 9;
+    int32 availableQuantity = 10;
+    string note = 11;
+    bool isActive = 12;
+    string createdAt = 13;
+    string updatedAt = 14;
+  }
+}
+
+message GetListComboServiceWalletsGrpcRequest {
+  int32 platformId = 1;
+  Filter filter = 2;
+  
+  message Filter {
+    int32 customerId = 1;
+    int32 orderId = 2;
+    repeated int32 comboIds = 3;
+  }
+}
+
+message GetListComboServiceWalletsGrpcResponse {
+  repeated ComboServiceWallet comboServiceWallets = 1;
+  
+  message ComboServiceWallet {
+    int32 id = 1;
+    int32 platformId = 2;
+    int32 customerId = 3;
+    string customerName = 4;
+    string customerPhone = 5;
+    int32 productId = 6;
+    string productName = 7;
+    int32 comboId = 8;
+    string comboName = 9;
+    int32 availableQuantity = 10;
+    string note = 11;
+    bool isActive = 12;
+    string createdAt = 13;
+    string updatedAt = 14;
+  }
+}
+
+message UpdateQuantitiesInServiceWalletsGrpcRequest {
+  int32 platformId = 1;
+  int32 orderId = 2;
+  bool isDeduct = 3;
+  repeated Body body = 4;
+
+  message Body {
+    bool isSingle = 1;
+    int32 productId = 3;
+    int32 comboId = 4;
+    int32 quantity = 5;
+  }
+}
+
+message UpdateQuantitiesInServiceWalletsGrpcResponse {
+  repeated UpdatedServiceWallets updatedServiceWallets = 1;
+
+  message UpdatedServiceWallets {
+    int32 orderId = 1;
+    int32 productId = 2;
+    int32 quantity = 3;
+  }
+}
+
+message GetAllVisitImagesByCustomerIdRequest {
+  int32 platformId = 1;
+  int32 customerId = 2;
+}
+
+message GetAllVisitImagesByCustomerIdResponse {
+  repeated Image images = 1;
+  message Image {
+    string url = 1;
+    string type = 2;
+    string createdAt = 3;
+  }
+}
+
+message FindMostRecentCheckupByCustomerIdRequest {
+  int32 platformId = 1;
+  int32 customerId = 2;
+}
+
+message FindMostRecentCheckupByCustomerIdResponse {
+  Visit result = 1;
+  message Visit {
+    int32 id = 1;
+    string createdAt = 3;
+  }
+}
+
+message FindVisitCountByCustomerIdsRequest {
+  int32 platformId = 1;
+  repeated int32 customerIds = 2;
+}
+
+message FindVisitCountByCustomerIdsResponse {
+  repeated VisitCount result = 1;
+
+  message VisitCount {
+    int32 customerId = 1;
+    int32 count = 2;
+  };
+}
+
+message FindCheckupCountByCustomerIdsRequest {
+  int32 platformId = 1;
+  repeated int32 customerIds = 2;
+}
+
+message FindCheckupCountByCustomerIdsResponse {
+  repeated CheckupCount result = 1;
+
+  message CheckupCount {
+    int32 customerId = 1;
+    int32 count = 2;
+  };
+}
+
+message CreatePrescriptionItemsRequest {
+    int32 platformId = 1;
+    int32 prescriptionId = 2;
+    repeated PrescriptionItem body = 3;
+  
+    message PrescriptionItem {
+        int32 productId = 1;
+        string productName = 2;
+        string sku = 3;
+        int32 uomId = 4;
+        string uomName = 5;
+        int32 sellingPrice = 6;
+        int32 originalPrice = 7;
+        int32 quantity = 8;
+        string morningDosage = 9;
+        string noonDosage = 10;
+        string afternoonDosage = 11;
+        string eveningDosage = 12;
+        string usageInstructions = 13;
+        string doctorNotes = 14;
+        int32 actualPurchaseQuantity = 15;
+        bool isAdditionalItemFromOrder = 16;
+        repeated Component components = 17;
+
+        message Component {
+          int32 selectedIndex = 1;
+          repeated Option options = 2;
+
+          message Option {
+            int32 productId = 1;
+            string productName = 2;
+            string sku = 3;
+            int32 quantity = 4;
+          }
+        }
+    }
+  }
+
+message CreatePrescriptionItemsResponse {
+    int32 updatedPrescriptionId= 1;
+}
+
+message DeletePrescriptionAdditionalItemsRequest {
+    int32 prescriptionId= 1;
+}
+
+message DeletePrescriptionAdditionalItemsResponse {
+    int32 updatedPrescriptionId= 1;
+}
+
+message FindCurrentVisitMovementRequest {
+  int32 platformId = 1;
+  int32 customerId = 2;
+}
+
+message FindCurrentVisitMovementResponse {
+  int32 visitId = 1;
+}
+
+message FindVisitMovementRequest {
+  int32 platformId = 1;
+  int32 visitId = 2;
+}
+
+message FindVisitMovementResponse {
+ repeated VisitMovement visitMovements = 1;
+
+  message VisitMovement {
+    bool isActive = 1;
+  }
+}
+
+message GetProductsByOrderIdAndProductIdsRequest {
+  int32 platformId = 1;
+  int32 orderId = 2;
+  repeated int32 singleIds = 3;
+  repeated int32 comboIds = 4;
+}
+
+message GetProductsByOrderIdAndProductIdsResponse {
+  repeated Product singleProducts = 1;
+  repeated Product comboProducts = 2;
+
+  message Product {
+    int32 id = 1;
+    int32 productId = 2;
+    string productName = 3;
+    int32 comboId = 4;
+    string comboName = 5;
+    int32 availableQuantity = 6;
+  }
+}
+
+message UpdateIsFormFilledRequest {
+    int32 platformId = 1;
+    int32 id = 2;
+    bool isFormFilled = 3;
+    string type = 4;
+}
+
+message UpdateIsFormFilledResponse {
+    int32 id = 1;
+}
+
+message UpdateStaffRequest {
+    int32 platformId = 1;
+    int32 id = 2;
+    int32 staffId = 3;
+    string staffName = 4;
+    string staffLegalName = 5;
+}
+
+message UpdateStaffResponse {
+    int32 id = 1;
+}
+
+message GetListServiceWalletForRollbackGrpcRequest {
+  int32 platformId = 1;
+  int32 customerId = 2;
+  repeated int32 productIds = 3;
+  repeated int32 comboIds = 4;
+}
+
+message GetListServiceWalletForRollbackGrpcResponse {
+  repeated ServiceWallet serviceWallets = 1;
+  
+  message ServiceWallet {
+    int32 id = 1;
+    int32 availableQuantity = 2;
+  }
+}
+
+message RollbackQuantitiesInServiceWalletsGrpcRequest {
+  int32 platformId = 1;
+  repeated Body body = 2;
+
+  message Body {
+    int32 id = 2;
+    int32 availableQuantity = 3;
+  }
+}
+
+message RollbackQuantitiesInServiceWalletsGrpcResponse {
+  repeated UpdatedServiceWallets updatedServiceWallets = 1;
+
+  message UpdatedServiceWallets {
+    int32 id = 2;
+    int32 availableQuantity = 3;
+  }
+}
+
+message GetVisitByIdRequest {
+  int32 platformId = 1;
+  int32 id = 2;
+}
+
+message GetVisitByIdResponse {
+  int32 id = 1;
+  int32 staffId = 2;
+  string staffName = 3;
+  int32 customerId = 4;
+  string pin = 5;
+  bool isCheckupFormFilledV2 = 6;
+}
+
+message GetListVisitIdHistoryByCustomerIdRequest {
+  int32 platformId = 1;
+  int32 customerId = 2;
+}
+
+message GetListVisitIdHistoryByCustomerIdResponse {
+  repeated int32 visitIds = 1;
+}
+
+message FindLatestVisitByCustomerIdRequest {
+  int32 platformId = 1;
+  int32 customerId = 2;
+}
+
+message FindLatestVisitByCustomerIdResponse {
+  int32 visitId = 1;
+}
+
+message GetListVisitsByCustomerIdRequest {
+  int32 platformId = 1;
+  int32 customerId = 2;
+}
+
+message GetListVisitsByCustomerIdResponse {
+  repeated Visit visits = 1;
+
+  message Visit {
+    int32 id = 1;
+    int32 platformId = 2;
+    int32 index = 3;
+    int32 customerId = 4;
+    string customerName = 5;
+    string customerPhone = 6;
+    string customerPeelInteractionTime = 7;
+    string pin = 8;
+    int32 checkupCount = 9;
+    int32 productServiceId = 10;
+    string referenceCode = 11;
+    string appointmentStatus = 12;
+    string appointmentNote = 13;
+    bool isComplain = 14;
+    bool isInformationFormFilled = 15;
+    bool isCheckupFormFilled = 16;
+    int32 staffId = 17;
+    string staffName = 18;
+    string staffLegalName = 19;
+    bool isActive = 20;
+    string createdAt = 21;
+    string updatedAt = 22;
+
+    repeated VisitMovement visitMovements = 23;
+
+    message VisitMovement {
+      int32 id = 1;
+      int32 platformId = 2;
+      int32 visitId = 3;
+      int32 queueId = 4;
+      int32 servedStaffId = 5;
+      string servedStaffName = 6;
+      string servedStaffPhone = 7;
+      int32 servedStaffTitleId = 8;
+      string start = 10;
+      string end = 11;
+      bool isPrinted = 12;
+      bool isHidden = 13;
+      bool isActive = 14;
+      string createdAt = 15;
+      string updatedAt = 16;
+
+      ClinicServiceQueue queue = 17;
+
+      message ClinicServiceQueue {
+        int32 id = 1;
+        int32 platformId = 2;
+        int32 name = 3;
+        int32 index = 4;
+        int32 typeId = 5;
+        int32 branchId = 6;
+        bool isDefault = 7;
+        bool isReceiving = 8;
+        bool isActive = 9;
+        string createdAt = 10;
+        string updatedAt = 11;
+      }
+    }
+
+    repeated ClinicServiceServiceUsage clinicServiceServiceUsage = 24;
+
+    message ClinicServiceServiceUsage {
+      int32 id = 1;
+      int32 platformId = 2;
+      int32 visitId = 3;
+      int32 productId = 4;
+      int32 quantity = 5;
+      string note = 6;
+      string status = 7;
+      int32 createdById = 8;
+      string createdByName = 9;
+      int32 createdByTitleId = 10;
+      
+      bool isActive = 12;
+      string createdAt = 13;
+      string updatedAt = 14;
+    }
+  }
+}
+
+message GetListVisitsByCustomerIdSearchStaffNameRequest {
+  int32 platformId = 1;
+  int32 customerId = 2;
+  string searchStaffName = 3;
+  string titleName = 4;
+  int32 branchId = 5;
+  repeated int32 titleIds = 6;
+}
+
+message GetListVisitsByCustomerIdSearchStaffNameResponse {
+  repeated Staff staffs = 1;
+
+  message Staff {
+    int32 staffId = 1;
+    string staffName = 2;
+    int32 titleId = 3;
+    string date = 4;
+  }
+}
+message UpdateVisitCashierRequest {
+  int32 platformId = 1;
+  int32 visitId = 2;
+  int32 cashierStaffId = 3;
+  string cashierStaffName = 4;
+}
+
+message UpdateVisitCashierResponse {
+  int32 visitId = 1;
+}
+
+message UpdateCustomerStaffAssignmentRequest {
+  int32 platformId = 1;
+  int32 customerId = 2;
+  repeated Staff staffs = 3;
+ 
+  message Staff {
+    int32 staffId = 1;
+    string staffName = 2;
+    string staffPhone = 3;
+    int32 staffTitleId = 4;
+  }
+}
+
+message UpdateCustomerStaffAssignmentResponse {
+  int32 customerId = 1;
+}
+
+message UpdateVisitClinicalInfoRequest {
+  int32 platformId = 1;
+  int32 visitId = 2;
+  repeated string progresses = 3;
+  repeated string stages = 4;
+}
+
+message UpdateVisitClinicalInfoResponse {
+  int32 visitId = 1;
+}
+
+message SetStaffActiveStatusRequest {
+  int32 platformId = 1;
+  int32 staffId = 2;
+  bool isActive = 3;
+}
+
+message SetStaffActiveStatusResponse {
+}
+
+message UpdateAdviceNurseInServiceWalletRequest {
+    int32 platformId = 1;
+    int32 visitId = 2;
+    string adviceNurse = 3;
+}
+
+message UpdateAdviceNurseInServiceWalletResponse {}
+
+message UpdateCheckupFormFileUrlRequest {
+  int32 platformId = 1;
+  int32 id = 2;
+  string url = 3;
+}
+
+message UpdateCheckupFormFileUrlResponse {
+}
+
+message UpdateIsInformationFormFilledByPharmacistRequest {
+  int32 platformId = 1;
+  int32 visitId = 2;
+  bool isInformationFormFilledByPharmacist = 3;
+}
+
+message UpdateIsInformationFormFilledByPharmacistResponse {
+}
+
+message GetListVisitByVisitIdsRequest {
+  int32 platformId = 1;
+  repeated int32 visitIds = 2;
+}
+
+message GetListVisitByVisitIdsResponse {
+  repeated Visit visits = 1;
+
+  message Visit {
+    int32 id = 1;
+    Branch branch = 2;
+
+    message Branch {
+      int32 id = 1;
+      string name = 2;
+    }
+  }
+}

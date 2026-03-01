@@ -1,0 +1,512 @@
+syntax = "proto3";
+package communication;
+
+import "thirdparty/protovalidate/validate/validate.proto";
+
+service OrderServices {
+    rpc updateOrderStatus (UpdateOrderStatusRequest) returns (UpdateOrderStatusResponse);
+    rpc getListTotalAmountInOrdersByListPrescriptionCode (GetListTotalAmountInOrdersByListPrescriptionCodeRequest) returns (GetListTotalAmountInOrdersByListPrescriptionCodeResponse);
+    rpc createOrderBarcodes (CreateOrderBarcodesRequest) returns (CreateOrderBarcodesResponse);
+    rpc getListOrdersByReferenceCode (GetListOrdersByReferenceCodeRequest) returns (GetListOrdersByReferenceCodeResponse);
+    rpc getListTotalAmountInOrdersByListVisitId (GetListTotalAmountInOrdersByListVisitIdRequest) returns (GetListTotalAmountInOrdersByListVisitIdResponse);
+    rpc getListOrdersByPromotionId (GetListOrdersByPromotionIdRequest) returns (GetListOrdersByPromotionIdResponse);
+    rpc getPurchaseQuantityInProductIdsByCustomerId (GetPurchaseQuantityInProductIdsByCustomerIdRequest) returns (GetPurchaseQuantityInProductIdsByCustomerIdResponse);
+    rpc getAmountOfProductSold (GetAmountOfProductSoldRequest) returns (GetAmountOfProductSoldResponse);
+    rpc getListOrdersByVisitId (GetListOrdersByVisitIdRequest) returns (GetListOrdersByVisitIdResponse);
+    rpc getListOrderItemsByVisitIds (GetListOrderItemsByVisitIdsRequest) returns (GetListOrderItemsByVisitIdsResponse);
+    rpc calculateAccumulatedDoseByVisits (CalculateAccumulatedDoseByVisitsRequest) returns (CalculateAccumulatedDoseByVisitsResponse);
+    rpc getQuantityProductOfVisit (GetQuantityProductOfVisitRequest) returns (GetQuantityProductOfVisitResponse);
+    rpc findFirstVisitReachingAccumulatedDose (FindFirstVisitReachingAccumulatedDoseRequest) returns (FindFirstVisitReachingAccumulatedDoseResponse);
+    rpc calculateAccumulatedDoseByTreatmentDoses (CalculateAccumulatedDoseByTreatmentDosesRequest) returns (CalculateAccumulatedDoseByTreatmentDosesResponse);
+    rpc findVisitsByCustomerProduct (FindVisitsByCustomerProductRequest) returns (FindVisitsByCustomerProductResponse);
+    rpc getNetQuantityByCustomerAndProducts (GetNetQuantityByCustomerAndProductsRequest) returns (GetNetQuantityByCustomerAndProductsResponse);
+    rpc getUniqueCreatedDates (GetUniqueCreatedDatesRequest) returns (GetUniqueCreatedDatesResponse);
+    rpc updateAdviceNurse (UpdateAdviceNurseRequest) returns (UpdateAdviceNurseResponse);
+    rpc addToOrderQueue (AddToOrderQueueRequest) returns (AddToOrderQueueResponse);
+    rpc getOrderByCode (GetOrderByCodeRequest) returns (GetOrderByCodeResponse);
+    rpc updateOrderItemsComponents (UpdateOrderItemsComponentsRequest) returns (UpdateOrderItemsComponentsResponse);
+    rpc checkCustomerHasOrdersByStatus (CheckCustomerHasOrdersByStatusRequest) returns (CheckCustomerHasOrdersByStatusResponse);
+    rpc findFirstOrderWithAtLeastOneService (FindFirstOrderWithAtLeastOneServiceRequest) returns (FindFirstOrderWithAtLeastOneServiceResponse);
+    rpc checkIfCustomerHasOrderWithVoucherId (CheckIfCustomerHasOrderWithVoucherIdRequest) returns (CheckIfCustomerHasOrderWithVoucherIdResponse);
+
+}
+
+message UpdateOrderStatusRequest {
+    int32 platformId = 1;
+    string orderCode = 2;
+    string status = 3;
+}
+
+message UpdateOrderStatusResponse {
+    string message = 1;
+}
+
+message GetListTotalAmountInOrdersByListPrescriptionCodeRequest {
+    int32 platformId = 1;
+    repeated string listPrescriptionCode = 2;
+}
+
+message GetListTotalAmountInOrdersByListPrescriptionCodeResponse {
+    repeated OrderAmount orderAmounts = 1;
+
+    message OrderAmount {
+        string referenceCode = 1;
+        string totalAmount = 2;
+        string status = 3;
+    }
+}
+
+message CreateOrderBarcodesRequest {
+    int32 platformId = 1;
+    string orderCode = 2;
+    repeated Barcode barcodes = 3;
+    bool isFirst = 4;
+
+    message Barcode {
+        int32 itemLineId = 1;
+        int32 barcodeId = 2;
+        int32 quantity = 3;
+    }
+    
+}
+
+message CreateOrderBarcodesResponse {
+    int32 count = 1;
+}
+
+message GetListOrdersByReferenceCodeRequest {
+    int32 platformId = 1;
+    string referenceCode = 2;
+}
+
+message GetListOrdersByReferenceCodeResponse {
+    repeated Order orders = 1;
+}
+
+message Order {
+    int32 id = 1;
+    int32 platformId = 2;
+    string orderType = 3;
+    string code = 4;
+    string referenceCode = 5;
+    int32 customerId = 6;
+    string customerName = 7;
+    string customerPhone = 8;
+    string customerEmail = 9;
+    int32 customerGroupId = 10;
+    int32 customerTierId = 11;
+    string province = 12;
+    string district = 13;
+    string ward = 14;
+    string address = 15;
+    string companyName = 16;
+    string taxCode = 17;
+    string companyAddress = 18;
+    string companyEmail = 19;
+    int32 branchId = 20;
+    int32 warehouseId = 21;
+    int32 stockZoneId = 22;
+    int64 totalAmount = 23;
+    string status = 24;
+    int32 cashierId = 25;
+    string cashierName = 26;
+    int32 creatorId = 27;
+    string creatorName = 28;
+    bool isActive = 29;
+    string createdAt = 30;
+    string updatedAt = 31;
+    repeated OrderServiceItem orderServiceItems = 32;
+    repeated OrderServicePayment orderServicePayments = 33; 
+}
+
+message OrderServiceItem {
+    int32 id = 1;
+    int32 platformId = 2;
+    int32 orderId = 3;
+    int32 itemLineId = 4;
+    int32 productId = 5;
+    string productName = 6;
+    int32 productTypeId = 7;
+    string productTypeName = 8;
+    string sku = 9;
+    int32 uomId = 10;
+    int32 priceId = 11;
+    int32 originalPrice = 12;
+    int32 sellingPrice = 13;
+    float discountRate = 14;
+    int32 discountAmount = 15;
+    int32 quantity = 16;
+    int32 returnedQuantity = 17;
+    int32 prescriptionQuantity = 18;
+    int32 refundAmount = 19;
+    string morningDosage = 20;
+    string noonDosage = 21;
+    string afternoonDosage = 22;
+    string eveningDosage = 23;
+    string usageInstructions = 24;
+    string doctorNotes = 25;
+    bool isActive = 26;
+    string createdAt = 27;
+    string updatedAt = 28;
+    string uomName = 29;
+    repeated Component components = 30;
+
+        message Component {
+          int32 selectedIndex = 1;
+          repeated Option options = 2;
+
+          message Option {
+            int32 productId = 1;
+            string productName = 2;
+            string sku = 3;
+            int32 quantity = 4;
+          }
+        }
+
+}
+
+message OrderServicePayment {
+    int32 id = 1;
+    int32 platformId = 2;
+    int32 orderId = 3;
+    int32 paymentMethodId = 4;
+    int64 amount = 5;
+    string referenceCode = 6;
+    bool isActive = 7;
+    string createdAt = 8;
+    string updatedAt = 9;
+}
+
+message GetListTotalAmountInOrdersByListVisitIdRequest {
+    int32 platformId = 1;
+    repeated int32 listVisitId = 2;
+}
+
+message GetListTotalAmountInOrdersByListVisitIdResponse {
+    repeated OrderAmount orderAmounts = 1;
+
+    message OrderAmount {
+        int32 visitId = 1;
+        string totalAmount = 2;
+        string orderType = 3;
+        string referenceCode = 4;
+        string code = 5;
+    }
+}
+
+message GetListOrdersByPromotionIdRequest {
+    int32 platformId = 1;
+    int32 promotionId = 2;
+    int32 page = 3;
+    int32 pageSize = 4;
+    string promotionType = 5;
+}
+
+
+
+message GetListOrdersByPromotionIdResponse {
+    repeated AppliedOrderPromotion orders = 1;
+    int32 total = 2;
+
+    message AppliedOrderPromotion {
+        int32 platformId = 1;
+        int32 promotionId = 2;
+        string code = 3;
+        string status = 4;
+        int32 customerId = 5;
+        string customerName = 6;
+        string totalAmount = 7;
+        int32 promotionAmount = 8;
+        string paidAt = 9;
+    }
+}
+
+message GetPurchaseQuantityInProductIdsByCustomerIdRequest {
+    int32 platformId = 1;
+    int32 customerId = 2;
+    repeated int32 productIds = 3;
+}
+
+message GetPurchaseQuantityInProductIdsByCustomerIdResponse {
+    repeated PurchaseQuantity purchaseQuantities = 1;
+
+    message PurchaseQuantity {
+        int32 productId = 1;
+        int32 purchaseQuantity = 2;
+    }
+}
+
+message GetAmountOfProductSoldRequest {
+    int32 platformId = 1;
+    string from = 2;
+    string to = 3;
+}
+
+message GetAmountOfProductSoldResponse {
+    repeated ProductAmount productAmounts = 1;
+
+    message ProductAmount {
+        int32 productId = 1;
+        string productName = 2;
+        int32 warehouseId = 3;
+        string warehouseName = 4;
+        int32 soldQuantity = 5;
+        string sku = 6;
+        int32 uomId = 7;
+        string uomName = 8;
+    }
+}
+
+message GetListOrdersByVisitIdRequest {
+    int32 platformId = 1;
+    int32 visitId = 2;
+}
+
+message GetListOrdersByVisitIdResponse {
+    repeated Order orders = 1;
+}
+
+message GetListOrderItemsByVisitIdsRequest {
+    int32 platformId = 1;
+    repeated int32 visitIds = 2;
+    string search = 3;
+    int32 page = 4;
+    int32 pageSize = 5;
+    string group = 6;
+    string status = 7;
+}
+
+message UpdateAdviceNurseRequest {
+    int32 platformId = 1;
+    int32 visitId = 2;
+    string adviceNurse = 3;
+}
+
+message UpdateAdviceNurseResponse {
+    string message = 1;
+}
+
+
+message GetListOrderItemsByVisitIdsResponse {
+    int32 total = 1;
+    repeated Visit data = 2;
+
+    message Visit {
+        int32 visitId = 1;
+        repeated Item items = 2;
+
+        message Item {
+            int32  productId = 1;
+            string productName = 2;
+            string uomName = 3;
+            string usageInstructions = 4;
+            string doctorNotes = 5;
+            string actualPurchaseQuantity = 6;
+            string createdAt = 7;
+            int32 purchaseCount = 8;
+            int32 usedDay = 9;
+            float estimatedUsageTime = 10;
+            string group = 11;
+            string adviceNurse = 12;
+        }
+    }
+}
+
+message CalculateAccumulatedDoseByVisitsRequest {
+    repeated int32 visitIds = 1;
+    repeated ProductAccumulatedDose productAccumulatedDoses = 2;
+
+    message ProductAccumulatedDose {
+        int32 productId = 1;
+        int32 accumulatedDose = 2;
+    }
+}
+
+message CalculateAccumulatedDoseByVisitsResponse {
+    repeated VisitAccumulatedDose visitAccumulatedDoses = 1;
+
+    message VisitAccumulatedDose {
+        int32 visitId = 1;
+        int32 totalAccumulatedDose = 2;
+    }
+}
+
+message GetQuantityProductOfVisitRequest {
+    int32 platformId = 1;
+    string from = 2;
+    string to = 3;
+    repeated int32 productIds = 4;
+}
+
+message GetQuantityProductOfVisitResponse {
+    repeated ProductVisit productVisits = 1;
+
+    message ProductVisit {
+        int32 visitId = 1;
+        int32 productId = 2;
+        int32 quantity = 3;
+    }
+}
+
+message FindFirstVisitReachingAccumulatedDoseRequest {
+    repeated int32 visitIds = 1;
+    repeated ProductAccumulatedDose productAccumulatedDoses = 2;
+    int32 targetTotalAccumulatedDose = 3;
+
+    message ProductAccumulatedDose {
+        int32 productId = 1;
+        int32 accumulatedDose = 2;
+    }
+}
+
+message FindFirstVisitReachingAccumulatedDoseResponse {
+    int32 visitId = 1;
+    float accumulatedDoseAtVisit = 2;
+}
+
+message CalculateAccumulatedDoseByTreatmentDosesRequest {
+    repeated TreatmentDose treatmentDoses = 1;
+    repeated ProductAccumulatedDose productAccumulatedDoses = 2;
+
+    message TreatmentDose {
+        int32 treatmentDoseId = 1;
+        repeated int32 visitIds = 2;
+        string endDate = 3;
+    }
+
+    message ProductAccumulatedDose {
+        int32 productId = 1;
+        int32 accumulatedDose = 2;
+    }
+}
+
+message CalculateAccumulatedDoseByTreatmentDosesResponse {
+    repeated TreatmentDoseAccumulatedDose treatmentDoseAccumulatedDoses = 1;
+
+    message TreatmentDoseAccumulatedDose {
+        int32 treatmentDoseId = 1;
+        repeated Visit visits = 2;
+
+        message Visit {
+            int32 visitId = 1;
+            float totalAccumulatedDose = 2;
+        }
+    }
+}
+
+message FindVisitsByCustomerProductRequest {
+    int32 customerId = 1;
+    repeated int32 productIds = 2;
+}
+
+message FindVisitsByCustomerProductResponse {
+    repeated int32 visitIds = 1;
+}
+
+message GetNetQuantityByCustomerAndProductsRequest {
+    repeated int32 customerIds = 1;
+    repeated int32 productIds = 2;
+}
+
+message GetNetQuantityByCustomerAndProductsResponse {
+    repeated ProductNetQuantity productNetQuantities = 1;
+
+    message ProductNetQuantity {
+        string referenceCode = 1;
+        int32 productId = 2;
+        int32 quantity = 3;
+        string createdAt = 4;
+        int32 visitId = 5;
+        int32 customerId = 6;
+    }
+}
+
+message GetUniqueCreatedDatesRequest {
+    int32 customerId = 1;
+    repeated int32 productIds = 2;
+}
+
+message GetUniqueCreatedDatesResponse {
+    repeated string createdDates = 1;
+}
+
+message AddToOrderQueueRequest {
+    int32 platformId = 1;
+    int32 orderId = 2;
+    string payload = 3;
+    string type = 4;
+    string runAt = 5;
+}
+
+message AddToOrderQueueResponse {
+    string result = 1;
+}
+
+message GetOrderByCodeRequest {
+    int32 platformId = 1;
+    string code = 2;
+}
+
+message GetOrderByCodeResponse {
+    int32 id = 1;
+}
+
+message UpdateOrderItemsComponentsRequest {
+    repeated Data data = 1;
+
+    message Data {
+        int32 platformId = 1;
+        int32 id = 2;
+        repeated Component components = 3;
+
+        message Component {
+          int32 selectedIndex = 1;
+          repeated Option options = 2;
+
+          message Option {
+            int32 productId = 1;
+            string productName = 2;
+            string sku = 3;
+            int32 quantity = 4;
+          }
+        }
+    }
+}
+
+message UpdateOrderItemsComponentsResponse {
+    string result = 1;
+}
+
+message CheckCustomerHasOrdersByStatusRequest {
+    int32 customerId = 1;
+    repeated string statuses = 2;
+}
+
+message CheckCustomerHasOrdersByStatusResponse {
+   bool isHasOrders = 1;
+}
+
+message FindFirstOrderWithAtLeastOneServiceRequest {
+    int32 platformId = 1;
+    int32 customerId = 2;
+}
+
+message FindFirstOrderWithAtLeastOneServiceResponse {
+    Order order = 1;
+    message Order {
+    int32 id = 1;
+    }
+}
+
+message CheckIfCustomerHasOrderWithVoucherIdRequest {
+    int32 platformId = 1;
+    int32 customerId = 2;
+    int32 voucherId = 3;
+}
+
+message CheckIfCustomerHasOrderWithVoucherIdResponse {
+    Order order = 1;
+    message Order {
+    int32 id = 1;
+    }
+}

@@ -1,0 +1,2 @@
+-- AlterEnum
+ALTER TYPE "PermissionNameType" ADD VALUE 'BFF_PRODUCT_CONSUMABLES';

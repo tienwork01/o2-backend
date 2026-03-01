@@ -1,0 +1,11 @@
+---
+description: 
+globs: true
+alwaysApply: true
+---
+1. Không cần viết doc, viết test khi không được yêu cầu
+2. Comment luôn bằng tiếng anh. 
+3. Không bao giờ được tự động chạy câu lệnh migrate, không bao giờ được tự động viết file migration. Nếu cần thay đổi cấu trúc các bảng trong database thì chỉ cần thêm vào schema là được, sau đó tôi sẽ tự migrate
+4. Không cần try catch khi viết các api vì catch đã được bắt ở trong filter-exceptions
+5. Khi thêm 1 bảng, bảng đó phải có trường platform_id
+6. Cần tham khảo các thành phần tương tự (controller, service, repository, ...) ở các module khác trước khi code, tôi cần đảm bảo code đồng bộ ở các module.

@@ -1,0 +1,8 @@
+enum SupplierPermission {
+  GET_SUPPLIERS = 'GET_SUPPLIERS',
+  GET_SUPPLIER = 'GET_SUPPLIER',
+  CREATE_SUPPLIER = 'CREATE_SUPPLIER',
+  UPDATE_SUPPLIER = 'UPDATE_SUPPLIER',
+}
+
+export default SupplierPermission;

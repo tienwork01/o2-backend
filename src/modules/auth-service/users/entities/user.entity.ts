@@ -1,0 +1,65 @@
+import { AuthServiceUser } from '@prisma/client';
+import { ApiProperty } from '@nestjs/swagger';
+import { Exclude } from 'class-transformer';
+
+export class UserEntity implements AuthServiceUser {
+  @ApiProperty()
+  id: number;
+
+  @ApiProperty()
+  platformId: number;
+
+  @ApiProperty()
+  avatarUrl: string;
+
+  @ApiProperty()
+  phone: string;
+
+  @ApiProperty()
+  name: string;
+
+  @Exclude()
+  @ApiProperty()
+  password: string;
+
+  @ApiProperty()
+  code: string;
+
+  @ApiProperty()
+  legalName: string;
+
+  @ApiProperty()
+  email: string;
+
+  @Exclude()
+  @ApiProperty()
+  otp: number;
+
+  @Exclude()
+  @ApiProperty()
+  otpExpiredAt: Date;
+
+  @ApiProperty()
+  createdAt: Date;
+
+  @ApiProperty()
+  updatedAt: Date;
+
+  @ApiProperty()
+  isActive: boolean;
+
+  @ApiProperty()
+  ipPhone: string;
+
+  @ApiProperty()
+  prescriptionInterconnectCode: string;
+
+  @ApiProperty()
+  prescriptionInterconnectPassword: string;
+
+  @ApiProperty()
+  maxCustomerPerHour: number;
+
+  @ApiProperty()
+  maxCustomerPerSlot: number;
+}

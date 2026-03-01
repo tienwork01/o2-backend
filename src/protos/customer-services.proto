@@ -1,0 +1,292 @@
+syntax = "proto3";
+package communication;
+
+import "thirdparty/protovalidate/validate/validate.proto";
+
+service CustomerServices {
+  rpc findCustomerById (FindCustomerByIdRequest) returns (FindCustomerByIdResponse);
+  rpc findCustomersByIds (FindCustomersByIdsRequest) returns (FindCustomersByIdsResponse);
+  rpc findCustomerByPhone (FindCustomerByPhoneRequest) returns (FindCustomerByPhoneResponse);
+  rpc updateCustomerLoyaltyPoints (UpdateCustomerPointRequest) returns (UpdateCustomerPointResponse);
+  rpc createLoyaltyPointTransaction(CreateLoyaltyPointTransactionRequest) returns (CreateLoyaltyPointTransactionResponse);
+  rpc deleteLoyaltyPointTransactionById(DeleteLoyaltyPointTransactionRequest) returns (DeleteLoyaltyPointTransactionResponse);
+  rpc findCustomersByPhone(FindCustomersByPhoneRequest) returns (FindCustomersByPhoneResponse);
+  rpc getStaffAssignments(GetStaffAssignmentsRequest) returns (GetStaffAssignmentsResponse);
+  rpc getStaffAssignmentsByCustomerId(GetStaffAssignmentsByCustomerIdRequest) returns (GetStaffAssignmentsByCustomerIdResponse);
+  rpc findCustomerTiers(FindCustomerTiersRequest) returns (FindCustomerTiersResponse);
+  rpc updateCustomerAppointmentDeliveryMethod(UpdateCustomerAppointmentDeliveryMethodRequest) returns (UpdateCustomerAppointmentDeliveryMethodResponse);
+  rpc createCustomerUpcomingAppointment(CreateCustomerUpcomingAppointmentRequest) returns (CreateCustomerUpcomingAppointmentResponse);
+  rpc updateCustomerUpcomingAppointment(UpdateCustomerUpcomingAppointmentRequest) returns (UpdateCustomerUpcomingAppointmentResponse);
+  rpc cancelCustomerUpcomingAppointment(CancelCustomerUpcomingAppointmentRequest) returns (CancelCustomerUpcomingAppointmentResponse);
+  rpc createCustomer(CreateCustomerRequest) returns (CreateCustomerResponse);
+}
+
+message FindCustomerByIdRequest {
+  int32 platformId = 1;
+  int32 customerId = 2;
+}
+
+message FindCustomerByIdResponse {
+  int32 id = 1;
+  string name = 2;
+  string phone = 3;
+  string email = 4;
+  string avatarUrl = 5;
+  string studentDueDate = 6;
+  string sex = 7;
+  string birth = 8;
+  string province = 9;
+  string district = 10;
+  string ward = 11;
+  string address = 12;
+  bool isActive = 13;
+  int32 loyaltyPoint = 14;
+  int32 accumulatedPoint = 15;
+  Group group = 16;
+  Tier tier = 17;
+  string createdAt = 18;
+  string updatedAt = 19;
+  repeated NotificationPreference notificationPreferences = 20;
+  repeated Guardian guardians = 21;
+  string identificationNumber = 22;
+  string healthId = 23;
+  string occupation = 24;
+
+  message Guardian {
+    int32 id = 1;
+    string name = 2;
+    string phone = 3;
+    string address = 4;
+  }
+}
+
+message FindCustomersByIdsRequest {
+  int32 platformId = 1;
+  repeated int32 customerIds = 2;
+}
+
+message FindCustomersByIdsResponse {
+  repeated FindCustomerByIdResponse customers = 1;
+}
+
+message Group {
+  int32 id = 1;
+  string name = 2;
+  string color = 3;
+}
+
+message Tier {
+  int32 id = 1;
+  string name = 2;
+  string color = 3;
+}
+
+message NotificationPreference {
+  string type = 1;
+}
+
+message FindCustomerByPhoneRequest {
+  int32 platformId = 1;
+  string customerPhone = 2;
+}
+
+message FindCustomerByPhoneResponse {
+  int32 id = 1;
+  string name = 2;
+  string phone = 3;
+}
+
+message UpdateCustomerPointRequest {
+  int32 platformId = 1;
+  int32 customerId = 2;
+  Body body = 3;
+
+  message Body {
+      int32 accumulatedPointDelta = 1;
+      int32 loyaltyPointDelta = 2;
+  }
+}
+
+message UpdateCustomerPointResponse {
+  string message = 1;
+}
+
+message CreateLoyaltyPointTransactionRequest {
+  int32 platformId = 1;
+  Body body = 2;
+
+  message Body {
+      int32 customerId = 1;
+      int32 tierId = 2;
+      int32 orderId = 3;
+      string orderCode = 4;
+      string type = 5;
+      int32 accumulatedPoint = 6;
+      int32 loyaltyPoint = 7;
+    }
+}
+
+message CreateLoyaltyPointTransactionResponse {
+  int32 createdLoyaltyPointTransactionId = 1; 
+}
+
+message DeleteLoyaltyPointTransactionRequest {
+  int32 platformId = 1;
+  int32 loyaltyPointTransactionId = 2;
+}
+
+message DeleteLoyaltyPointTransactionResponse {
+  int32 deletedLoyaltyPointTransactionId = 1;
+}
+
+message FindCustomersByPhoneRequest {
+  int32 platformId = 1;
+  repeated string customerPhones = 2;
+}
+
+message FindCustomersByPhoneResponse {
+  repeated Customer customers = 1;
+
+  message Customer {
+    int32 id = 1;
+    string name = 2;
+    string phone = 3;
+    string email = 4;
+    string avatarUrl = 5;
+    string studentDueDate = 6;
+    string sex = 7;
+    string birth = 8;
+    string province = 9;
+    string district = 10;
+    string ward = 11;
+    string address = 12;
+    bool isActive = 13;
+    int32 loyaltyPoint = 14;
+    int32 accumulatedPoint = 15;
+    Group group = 16;
+    Tier tier = 17;
+    string createdAt = 18;
+    string updatedAt = 19;
+  }
+}
+
+message GetStaffAssignmentsRequest {
+  int32 platformId = 1;
+  repeated int32 staffIds = 2;
+}
+
+message GetStaffAssignmentsResponse {
+  repeated StaffAssignment staffAssignments = 1;
+
+  message StaffAssignment {
+    int32 id = 1;
+    int32 platformId = 2;
+    int32 staffId = 3;
+    string staffName = 4;
+    string staffPhone = 5;
+    int32 staffTitleId = 6;
+    int32 customerId = 7;
+    bool isActive = 8;
+    string createdAt = 9;
+    string updatedAt = 10;
+  }
+}
+
+message GetStaffAssignmentsByCustomerIdRequest {
+  int32 platformId = 1;
+  int32 customerId = 2;
+}
+
+message GetStaffAssignmentsByCustomerIdResponse {
+  repeated StaffAssignment staffAssignments = 1;
+
+  message StaffAssignment {
+    int32 staffId = 1;
+    string staffName = 2;
+    string staffPhone = 3;
+    int32 staffTitleId = 4;
+  }
+}
+
+message FindCustomerTiersRequest {
+  int32 platformId = 1;
+  repeated int32 ids = 2;
+}
+
+message FindCustomerTiersResponse {
+  repeated Tier tiers = 1;
+
+  message Tier {
+  int32 id = 1;
+  string name = 2;
+    string color = 3;
+  }
+}
+
+message UpdateCustomerAppointmentDeliveryMethodRequest {
+  int32 platformId = 1;
+  int32 customerId = 2;
+  string appointmentDeliveryMethod = 3;
+}
+
+message UpdateCustomerAppointmentDeliveryMethodResponse {
+  int32 updatedCustomerId = 1;
+}
+
+message CreateCustomerUpcomingAppointmentRequest {
+  int32 platformId = 1;
+  Body body = 2;
+
+  message Body {
+    int32 customerId = 1;
+    string date = 2;
+    int32 shiftId = 3;
+    string shiftStart = 4;
+    string shiftEnd = 5;
+  }
+}
+
+message CreateCustomerUpcomingAppointmentResponse {
+  int32 createdCustomerUpcomingAppointmentId = 1;
+}
+
+message UpdateCustomerUpcomingAppointmentRequest {
+  int32 platformId = 1;
+  Body body = 2;
+
+  message Body {
+    int32 id = 1;
+    int32 customerId = 2;
+    string date = 3;
+    int32 shiftId = 4;
+    string shiftStart = 5;
+    string shiftEnd = 6;
+  }
+}
+
+message UpdateCustomerUpcomingAppointmentResponse {
+  int32 updatedCustomerUpcomingAppointmentId = 1;
+}
+
+message CancelCustomerUpcomingAppointmentRequest {
+  int32 platformId = 1;
+  int32 customerId = 2;
+}
+
+message CancelCustomerUpcomingAppointmentResponse {
+  int32 canceledCustomerUpcomingAppointmentId = 1;
+}
+
+message CreateCustomerRequest {
+  int32 platformId = 1;
+  string name = 2;
+  string phone = 3;
+  int32 creatorId = 4;
+  string creatorName = 5;
+  string creatorPhone = 6;
+  repeated int32 creatorTitleIds = 7;
+}
+
+message CreateCustomerResponse {
+  int32 customerId = 1;
+}

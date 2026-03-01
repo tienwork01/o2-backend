@@ -1,0 +1,454 @@
+syntax = "proto3";
+package communication;
+
+import "thirdparty/protovalidate/validate/validate.proto";
+
+service ProductServices {
+    rpc getCalculatedLoyaltyPoints (GetCalculatedLoyaltyPointsRequest) returns (GetCalculatedLoyaltyPointsResponse);
+    rpc getListProductsByComboIds (GetListProductsByComboIdsRequest) returns (GetListProductsByComboIdsResponse);
+    rpc findOne (FindOneRequest) returns (FindOneResponse);
+    rpc getListServiceProductByProductIds (GetListServiceProductByProductIdsRequest) returns (GetListServiceProductByProductIdsResponse);
+    rpc getListProductByIds (GetListProductByIdsRequest) returns (GetListProductByIdsResponse);
+    rpc getListProductWithCategoryIdsByIds (GetListProductWithCategoryIdsByIdsRequest) returns (GetListProductWithCategoryIdsByIdsResponse);
+    rpc getProductBySku (GetProductBySkuRequest) returns (GetProductBySkuResponse);
+    rpc getListProductCategoryByIds (GetListProductCategoryByIdsRequest) returns (GetListProductCategoryByIdsResponse);
+    rpc findHighestPricesByProductIds (FindHighestPricesByProductIdsRequest) returns (FindHighestPricesByProductIdsResponse);
+    rpc getListVatByIds (GetListVatByIdsRequest) returns (GetListVatByIdsResponse);
+    rpc getListActiveProductId (GetListActiveProductIdRequest) returns (GetListActiveProductIdResponse);
+    rpc getListProductPhysicalAndComboPhysical (GetListProductPhysicalAndComboPhysicalRequest) returns (GetListProductPhysicalAndComboPhysicalResponse);
+    rpc getListProductBySkus (GetListProductBySkusRequest) returns (GetListProductBySkusResponse);
+    rpc getListProductByActiveIngredientIds (GetListProductByActiveIngredientIdsRequest) returns (GetListProductByActiveIngredientIdsResponse);
+    rpc getListProductPrescriptionByProductIds (GetListProductPrescriptionByProductIdsRequest) returns (GetListProductPrescriptionByProductIdsResponse);
+    rpc getListProducts (GetListProductsRequest) returns (GetListProductsResponse);
+    rpc updateProductById (UpdateProductByIdRequest) returns (UpdateProductByIdResponse);
+    rpc getListProductPriceByIds (GetListProductPriceByIdsRequest) returns (GetListProductPriceByIdsResponse);
+    rpc getListProductByGroups (GetListProductByGroupsRequest) returns (GetListProductByGroupsResponse);
+    rpc getTotalConsumptionUnitsByProductIds (GetTotalConsumptionUnitsByProductIdsRequest) returns (GetTotalConsumptionUnitsByProductIdsResponse);
+  }
+
+message GetCalculatedLoyaltyPointsRequest {
+  int32 platformId = 1;
+  repeated Item items = 2;
+  int32 tierId = 3;
+
+  message Item {
+      int32 productId = 1;
+      int32 quantity = 2;
+      int32 price = 3;
+  }
+}
+
+message GetCalculatedLoyaltyPointsResponse {
+  int32 total = 1;
+}
+
+message GetListProductsByComboIdsRequest {
+  int32 platformId = 1;
+  repeated int32 comboIds = 2;
+}
+
+message GetListProductsByComboIdsResponse {
+  repeated Product products = 1;
+
+  message Product {
+    int32 productId = 1;
+    string productName = 2;
+    int32 comboId = 3;
+    string comboName = 4;
+    int32 quantity = 5;
+  }
+}
+
+message FindOneRequest{
+  int32 platformId = 1;
+  int32 id = 2;
+}
+
+message FindOneResponse{
+  Product product = 1;
+
+  message Product{
+  string productTypeColor = 1;
+  string productTypeName = 2;
+  string uomName = 3;
+  string dosageUnitName = 4;
+  string brandName = 5;
+  string sku = 6;
+  string name = 7;
+  int32 uomId = 8;
+  int32 dosageUnitId = 9;
+  int32 brandId  = 10;
+  string originCountry = 11;
+  int32 productTypeId  = 12;
+  string description  = 13;
+  string group= 14;
+  string note  = 15;
+  }
+}
+
+message GetListServiceProductByProductIdsRequest {
+  int32 platformId = 1;
+  repeated int32 productIds = 2;
+}
+
+message GetListServiceProductByProductIdsResponse {
+  repeated int32 singleIds = 1;
+  repeated Combo comboIds = 2;
+
+  message Combo {
+    int32 id = 1;
+    repeated Item items = 2;
+
+    message Item {
+      int32 id = 1;
+      string name = 2;
+      int32 quantity = 3;
+      bool isDefault = 4;
+      int32 itemLineId = 5;
+      string sku = 6;
+    }
+  }
+}
+
+message GetListProductByIdsRequest {
+  int32 platformId = 1;
+  repeated int32 ids = 2;
+}
+
+message GetListProductByIdsResponse {
+  repeated Product products = 1;
+
+  message Product {
+    int32 id = 1;
+    string group = 2;
+
+    float estimatedUsageTime = 3;
+    int32 routineId = 4;
+
+    string name = 5;
+    string sku = 6;
+
+    ProductType productType = 7;
+
+    message ProductType {
+      string name = 1;
+      string color = 2;
+    }
+    int32 brandId = 8;
+    int32 categoryId = 9;
+    UnitMeasurement unitMeasurement = 10;
+    string technicalName = 11;
+    DosageUnit dosageUnit = 12;
+    string medicineType = 13;
+    bool shouldBeSentToMisa = 14;
+    string accountingName = 15;
+    message UnitMeasurement {
+      int32 id = 1;
+      string name = 2;
+    }
+    message DosageUnit {
+      int32 id = 1;
+      string name = 2;
+    }
+  }
+}
+
+message GetListProductWithCategoryIdsByIdsRequest {
+  int32 platformId = 1;
+  repeated int32 ids = 2;
+}
+
+message GetListProductWithCategoryIdsByIdsResponse {
+  repeated Product products = 1;
+
+  message Product {
+    int32 id = 1;
+    string group = 2;
+
+    float estimatedUsageTime = 3;
+    int32 routineId = 4;
+
+    string name = 5;
+    string sku = 6;
+
+    int32 brandId = 7;
+    int32 categoryId = 8;
+    repeated int32 categoryIds = 9;
+  }
+}
+
+message GetProductBySkuRequest {
+  string sku = 1;
+}
+
+message GetProductBySkuResponse {
+  Product product = 1;
+
+  message Product {
+    int32 id = 1;
+    string name = 2;
+    string group = 3;
+    ProductType productType = 4;
+
+    message ProductType {
+      string name = 1;
+      string color = 2;
+    }
+  }
+}
+
+message GetListProductCategoryByIdsRequest {
+  int32 platformId = 1;
+  repeated int32 ids = 2;
+}
+
+message GetListProductCategoryByIdsResponse {
+  repeated ProductCategory productCategories = 1;
+
+  message ProductCategory {
+    int32 id = 1;
+    string name = 2;
+  }
+}
+
+message FindHighestPricesByProductIdsRequest {
+  int32 platformId = 1;
+  repeated int32 productIds = 2;
+}
+
+message FindHighestPricesByProductIdsResponse {
+  repeated Price prices = 1;
+
+  message Price {
+    int32 productId = 1;
+    int32 sellingPrice = 2;
+  }
+}
+
+message GetListVatByIdsRequest {
+  int32 platformId = 1;
+  repeated int32 ids = 2;
+}
+
+message GetListVatByIdsResponse {
+  repeated Vat vats = 1;
+
+  message Vat {
+    int32 id = 1;
+    string name = 2;
+    float rate = 3;
+  }
+}
+
+message GetListActiveProductIdRequest {
+  int32 platformId = 1;
+}
+
+message GetListActiveProductIdResponse {
+  repeated int32 productIds = 1;
+}
+message GetListProductPhysicalAndComboPhysicalRequest {
+  int32 platformId = 1;
+}
+
+message GetListProductPhysicalAndComboPhysicalResponse {
+  repeated Product products = 1;
+
+  message Product {
+    int32 id = 1;
+    string name = 2;
+    string sku = 3;
+    int32 brandId = 4;
+    string brandName = 5;
+    string packagingSpecificationNumber = 6;
+    bool isActive = 7;
+  }
+}
+
+message GetListProductBySkusRequest {
+  int32 platformId = 1;
+  repeated string skus = 2;
+}
+
+message GetListProductBySkusResponse {
+  repeated Product products = 1;
+
+  message Product {
+    int32 id = 1;
+    int32 platformId = 2;
+    string imageUrl = 3;
+    string sku = 4;
+    string barcode = 5;
+    string name = 6;
+    string accountingName = 7;
+    string technicalName = 8;
+    string mobileName = 9;
+    string printingName = 10;
+    string referenceCode = 11;
+    int32 uomId = 12;
+    int32 dosageUnitId = 13;
+    int32 brandId = 14;
+    int32 routineId = 15;
+    int32 supplierId = 16;
+    string originCountry = 17;
+    int32 categoryId = 18;
+    int32 productTypeId = 19;
+    float averageCompletionTime = 20;
+    string description = 21;
+    string group = 22;
+    string volume = 23;
+    string weight = 24;
+    string shippingWeight = 25;
+    string packagingSpecification = 26;
+    int32 packagingSpecificationNumber = 27;
+    string utility = 28;
+    float estimatedUsageTime = 29;
+    string usageFrequency = 30;
+    string instruction = 31;
+    string usage = 32;
+    string indication = 33;
+    string unwantedEffectAndCountermeasure = 34;
+    string ingredient = 35;
+    string note = 36;
+    string commissionUnit = 37;
+    bool isVip = 38;
+    bool isActive = 39;
+  }
+}
+
+message GetListProductByActiveIngredientIdsRequest {
+  int32 platformId = 1;
+  repeated int32 activeIngredientIds = 2;
+}
+
+message GetListProductByActiveIngredientIdsResponse {
+  repeated Product products = 1;
+
+  message Product {
+    int32 id = 1;
+    string name = 2;
+    string sku = 3;
+    int32 activeIngredientId = 4;
+    float accumulatedDose = 5;
+  }
+}
+
+message GetListProductPrescriptionByProductIdsRequest {
+  int32 platformId = 1;
+  int32 branchId = 2;
+  repeated int32 productIds = 3;
+}
+
+message GetListProductPrescriptionByProductIdsResponse {
+  repeated Product products = 1;
+
+  message Product {
+    int32 productId = 1;
+    bool isActive = 2;
+  }
+}
+
+message GetListProductsRequest {
+  int32 platformId = 1;
+  Filter filter = 2;
+  int32 page = 3;
+  int32 pageSize = 4;
+
+    message Filter {
+      repeated string productGroups = 1;
+      repeated int32 productTypeIds = 2;
+      string search = 3;
+      string from = 4;
+      string to = 5;
+      bool shouldBeSentToMisa = 6;
+    }
+
+}
+
+message GetListProductsResponse {
+  Result result = 1;
+
+  message Result {
+    int32 page = 1;
+    int32 pageSize = 2;
+    int32 totalPage = 3;
+    int32 total = 4;
+    repeated Product data = 5;
+
+    message Product {
+      int32 id = 1;
+      string name = 2;
+      string sku = 3;
+      string productTypeColor = 4;
+      string productTypeName = 5;
+      string productGroup = 6;
+      string uomName = 7;
+      bool shouldBeSentToMisa=8;
+    }
+  }
+}
+
+message UpdateProductByIdRequest {
+  int32 platformId = 1;
+  int32 productId = 2;
+  bool shouldBeSentToMisa = 3;
+}
+
+message UpdateProductByIdResponse {
+
+}
+
+message GetListProductPriceByIdsRequest {
+  int32 platformId = 1;
+  repeated int32 ids = 2;
+}
+
+message GetListProductPriceByIdsResponse {
+  repeated Price prices = 1;
+
+  message Price {
+    int32 id = 1;
+    Vat vat = 2;
+
+    message Vat {
+      int32 id = 1;
+      string name = 2;
+    }
+  }
+}
+
+message GetListProductByGroupsRequest {
+  int32 platformId = 1;
+  repeated string groups = 2;
+}
+
+message GetListProductByGroupsResponse {
+  repeated Product products = 1;
+
+  message UnitMeasurement {
+    int32 id = 1;
+    string name = 2;
+  }
+
+  message Product {
+    int32 id = 1;
+    string sku = 2;
+    string name = 3;
+
+    UnitMeasurement unitMeasurement = 4;
+  }
+}
+
+message GetTotalConsumptionUnitsByProductIdsRequest {
+  int32 platformId = 1;
+  repeated int32 productIds = 2;
+}
+
+message GetTotalConsumptionUnitsByProductIdsResponse {
+  repeated ProductConsumption productConsumptions = 1;
+
+  message ProductConsumption {
+    int32 productId = 1;
+    float totalConsumptionUnit = 2;
+  }
+}

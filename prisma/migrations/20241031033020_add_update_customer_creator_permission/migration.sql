@@ -1,0 +1,2 @@
+-- AlterEnum
+ALTER TYPE "PermissionNameType" ADD VALUE 'UPDATE_CUSTOMER_CREATOR';

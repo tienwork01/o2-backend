@@ -1,0 +1,106 @@
+syntax = "proto3";
+package communication;
+
+import "thirdparty/protovalidate/validate/validate.proto";
+
+service IntegrationServices {
+    rpc createIntegratedPrescription (CreateIntegratedPrescriptionRequest) returns (CreateIntegratedPrescriptionResponse);
+    rpc updateIntegratedPrescriptionMedicalInfo (UpdateIntegratedPrescriptionMedicalInfoRequest) returns (UpdateIntegratedPrescriptionMedicalInfoResponse);
+    rpc updateIntegratedPrescriptionAppointmentInfo (UpdateIntegratedPrescriptionAppointmentInfoRequest) returns (UpdateIntegratedPrescriptionAppointmentInfoResponse);
+    rpc updateIntegratedPrescriptionCustomerInfo (UpdateIntegratedPrescriptionCustomerInfoRequest) returns (UpdateIntegratedPrescriptionCustomerInfoResponse);
+    rpc updateIntegratedPrescriptionItems (UpdateIntegratedPrescriptionItemsRequest) returns (UpdateIntegratedPrescriptionItemsResponse);
+    rpc encryptPassword (EncryptPasswordRequest) returns (EncryptPasswordResponse);
+    rpc getIntegratedPrescriptionByReferenceCode (GetIntegratedPrescriptionByReferenceCodeRequest) returns (GetIntegratedPrescriptionByReferenceCodeResponse);
+    rpc createElectronicInvoice (CreateElectronicInvoiceRequest) returns (CreateElectronicInvoiceResponse);
+    rpc getElectronicInvoiceByOrderCode (GetElectronicInvoiceByOrderCodeRequest) returns (GetElectronicInvoiceByOrderCodeResponse);
+}
+
+message CreateIntegratedPrescriptionRequest {
+    int32 platformId = 1;
+    int32 visitId = 2;
+    int32 customerId = 3;
+}
+
+message CreateIntegratedPrescriptionResponse {
+    string result = 1;
+}
+
+message UpdateIntegratedPrescriptionMedicalInfoRequest {
+    int32 platformId = 1;
+    int32 visitId = 2;
+    string diagnosis = 3;
+}
+
+message UpdateIntegratedPrescriptionMedicalInfoResponse {
+    string result = 1;
+}
+
+message UpdateIntegratedPrescriptionAppointmentInfoRequest {
+    int32 platformId = 1;
+    int32 visitId = 2;
+    string advice = 3;
+    string appointmentDate = 4;
+}
+
+message UpdateIntegratedPrescriptionAppointmentInfoResponse {
+    string result = 1;
+}
+
+message EncryptPasswordRequest {
+    string password = 1;
+}
+
+message EncryptPasswordResponse {
+    string encryptedPassword = 1;
+}
+
+message UpdateIntegratedPrescriptionCustomerInfoRequest {
+    int32 platformId = 1;
+    int32 customerId = 2;
+}
+
+message UpdateIntegratedPrescriptionCustomerInfoResponse {
+    string result = 1;
+}
+
+message UpdateIntegratedPrescriptionItemsRequest {
+    int32 platformId = 1;
+    int32 visitId = 2;
+}
+
+message UpdateIntegratedPrescriptionItemsResponse {
+    string result = 1;
+}
+
+message GetIntegratedPrescriptionByReferenceCodeRequest {
+    int32 platformId = 1;
+    string referenceCode = 2;
+}
+
+message GetIntegratedPrescriptionByReferenceCodeResponse {
+    Prescription result = 1;
+    
+    message Prescription {
+        string code = 1;
+    }
+}
+
+message CreateElectronicInvoiceRequest {
+    string payload = 1;
+}
+
+message CreateElectronicInvoiceResponse {
+    string result = 1;
+}
+
+message GetElectronicInvoiceByOrderCodeRequest {
+    int32 platformId = 1;
+    string code = 2;
+}
+
+message GetElectronicInvoiceByOrderCodeResponse {
+    string refId = 1;
+    string invSeries = 2;
+    string invDate = 3;
+    string invNo = 4;
+}

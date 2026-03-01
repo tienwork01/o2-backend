@@ -1,0 +1,65 @@
+syntax = "proto3";
+package communication;
+
+service ComplaintServices {
+    rpc CreateComplaint (CreateComplaintRequest) returns (CreateComplaintResponse);
+    rpc CreateComplaintForLongWait (CreateComplaintForLongWaitRequest) returns (CreateComplaintForLongWaitResponse);
+    rpc getListComplaintByVisitIds (GetListComplaintByVisitIdsRequest) returns (GetListComplaintByVisitIdsResponse);
+}
+
+message CreateComplaintRequest {
+    int32 platformId = 1;
+    Body body = 2;
+
+    message Body {
+        int32 customerId = 1;
+        string type = 2;
+        int32 branchId = 3;
+        int32 staffId = 4;
+        string issue = 5;
+        int32 rating = 6;
+        string titleName = 7;
+        int32 visitId = 8;
+    }
+}
+
+message CreateComplaintResponse {
+    int32 createdComplaintId = 1; 
+}
+
+message CreateComplaintForLongWaitRequest {
+    int32 platformId = 1;
+    int32 customerId = 2;
+    int32 branchId = 3;
+    string titleName = 4;
+    string groupTopicName = 5;
+    string topicName = 6;
+    string issue = 7;
+    int32 visitId = 8;
+}
+
+message CreateComplaintForLongWaitResponse {
+    int32 createdComplaintId = 1;
+}
+
+message GetListComplaintByVisitIdsRequest {
+    int32 platformId = 1;
+    repeated int32 visitIds = 2;
+}
+
+message GetListComplaintByVisitIdsResponse {
+    repeated Complaint complaints = 1;
+
+    message Complaint {
+        int32 id = 1;
+        int32 visitId = 2;
+        repeated Category topics = 3;
+        Category status = 4;
+        int32 rating = 5;
+    }
+
+    message Category {
+        int32 id = 1;
+        string name = 2;
+    }
+}

@@ -1,0 +1,33 @@
+syntax = "proto3";
+package communication;
+
+import "thirdparty/protovalidate/validate/validate.proto";
+
+service PurchasingServices {
+  rpc updatePurchasingOrderStatus(UpdatePurchasingOrderStatusRequest) returns (UpdatePurchasingOrderStatusResponse);
+  rpc getPurchasingOrderByCode(GetPurchasingOrderByCodeRequest) returns (GetPurchasingOrderByCodeResponse);
+}
+
+message UpdatePurchasingOrderStatusRequest {
+  int32 platformId = 1;
+  string code = 2;
+  string status = 3;
+}
+
+message UpdatePurchasingOrderStatusResponse {
+  PurchasingOrder order = 1;
+}
+
+message PurchasingOrder {
+  int32 id = 1;
+  string code = 2;
+}
+
+message GetPurchasingOrderByCodeRequest {
+  int32 platformId = 1;
+  string code = 2;
+}
+
+message GetPurchasingOrderByCodeResponse {
+  PurchasingOrder order = 1;
+}

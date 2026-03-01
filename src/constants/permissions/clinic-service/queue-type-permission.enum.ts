@@ -1,0 +1,8 @@
+enum QueueTypePermission {
+  GET_QUEUE_TYPES = 'GET_QUEUE_TYPES',
+  GET_QUEUE_TYPE = 'GET_QUEUE_TYPE',
+  CREATE_QUEUE_TYPE = 'CREATE_QUEUE_TYPE',
+  UPDATE_QUEUE_TYPE = 'UPDATE_QUEUE_TYPE',
+}
+
+export default QueueTypePermission;

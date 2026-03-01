@@ -1,0 +1,37 @@
+-- AlterEnum
+-- This migration adds more than one value to an enum.
+-- With PostgreSQL versions 11 and earlier, this is not possible
+-- in a single migration. This can be worked around by creating
+-- multiple migrations, each migration adding only one value to
+-- the enum.
+
+
+ALTER TYPE "PermissionNameType" ADD VALUE 'BFF_GET_COORDINATIONS';
+ALTER TYPE "PermissionNameType" ADD VALUE 'BFF_GET_MY_QUEUE';
+ALTER TYPE "PermissionNameType" ADD VALUE 'BFF_GET_APPOINTMENTS';
+ALTER TYPE "PermissionNameType" ADD VALUE 'BFF_GET_CALL_LOGS';
+ALTER TYPE "PermissionNameType" ADD VALUE 'BFF_GET_CALL_TASKS';
+ALTER TYPE "PermissionNameType" ADD VALUE 'BFF_GET_COMPLAINTS';
+ALTER TYPE "PermissionNameType" ADD VALUE 'BFF_GET_USERS';
+ALTER TYPE "PermissionNameType" ADD VALUE 'BFF_GET_ROLES';
+ALTER TYPE "PermissionNameType" ADD VALUE 'BFF_GET_PERMISSIONS';
+ALTER TYPE "PermissionNameType" ADD VALUE 'BFF_GET_CUSTOMERS';
+ALTER TYPE "PermissionNameType" ADD VALUE 'BFF_GET_CUSTOMER_LOYALTY_TRANSACTIONS';
+ALTER TYPE "PermissionNameType" ADD VALUE 'BFF_GET_PRODUCT_CATEGORIES';
+ALTER TYPE "PermissionNameType" ADD VALUE 'BFF_GET_PRODUCT_COMMISSIONS';
+ALTER TYPE "PermissionNameType" ADD VALUE 'BFF_GET_PRODUCT_LOYALTY_POINTS';
+ALTER TYPE "PermissionNameType" ADD VALUE 'BFF_GET_PRODUCT_PRICES';
+ALTER TYPE "PermissionNameType" ADD VALUE 'BFF_GET_ORDERS';
+ALTER TYPE "PermissionNameType" ADD VALUE 'BFF_GET_ORDER_RETURNS';
+ALTER TYPE "PermissionNameType" ADD VALUE 'BFF_GET_INVENTORY';
+ALTER TYPE "PermissionNameType" ADD VALUE 'BFF_GET_BARCODES';
+ALTER TYPE "PermissionNameType" ADD VALUE 'BFF_GET_EXPORT_REQUESTS';
+ALTER TYPE "PermissionNameType" ADD VALUE 'BFF_GET_IMPORT_REQUESTS';
+ALTER TYPE "PermissionNameType" ADD VALUE 'BFF_GET_EXPORT_TRANSACTIONS';
+ALTER TYPE "PermissionNameType" ADD VALUE 'BFF_GET_IMPORT_TRANSACTIONS';
+ALTER TYPE "PermissionNameType" ADD VALUE 'BFF_GET_WAREHOUSE_TRANSFERS';
+ALTER TYPE "PermissionNameType" ADD VALUE 'BFF_GET_ZONE_TRANSFERS';
+ALTER TYPE "PermissionNameType" ADD VALUE 'BFF_GET_SETTINGS';
+ALTER TYPE "PermissionNameType" ADD VALUE 'BFF_GET_WORK_SCHEDULES';
+ALTER TYPE "PermissionNameType" ADD VALUE 'BFF_GET_REVIEWS';
+ALTER TYPE "PermissionNameType" ADD VALUE 'BFF_GET_REPORTS';

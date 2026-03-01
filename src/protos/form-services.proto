@@ -1,0 +1,194 @@
+syntax = "proto3";
+package communication;
+
+import "thirdparty/protovalidate/validate/validate.proto";
+import "google/protobuf/struct.proto";
+
+service FormServices {
+    rpc getListFormResponsesByReferenceCodes (GetListFormResponsesByReferenceCodesRequest) returns (GetListFormResponsesByReferenceCodesResponse);
+    rpc getReExaminationDatesByReferenceCodes (GetReExaminationDatesByReferenceCodesRequest) returns (GetReExaminationDatesByReferenceCodesResponse);
+    rpc getListFieldResponsesByReferenceCodeAndName (GetListFieldResponsesByReferenceCodeAndNameRequest) returns (GetListFieldResponsesByReferenceCodeAndNameResponse);
+    rpc getLatestFormResponse (GetLatestFormResponseRequest) returns (GetLatestFormResponseResponse);
+    rpc updateListDisease (UpdateListDiseaseRequest) returns (UpdateListDiseaseResponse);
+    rpc getListFieldsByIds (GetListFieldsByIdsRequest) returns (GetListFieldsByIdsResponse);
+    rpc getOrCreateFieldResponsesByReferenceCodeAndNames (GetOrCreateFieldResponsesByReferenceCodeAndNamesRequest) returns (GetOrCreateFieldResponsesByReferenceCodeAndNamesResponse);
+    rpc saveCheckupFormPdf (SaveCheckupFormPdfRequest) returns (SaveCheckupFormPdfResponse);
+}
+
+message GetListFormResponsesByReferenceCodesRequest {
+    int32 platformId = 1;
+    repeated string referenceCodes = 2;
+    string formType = 3;
+}
+
+message GetListFormResponsesByReferenceCodesResponse {
+    repeated FormResponse formResponses = 1;
+
+    message FormResponse {
+        int32 id = 1;
+        int32 platformId = 2;
+        int32 formId = 3;
+        string referenceCode = 4;
+        string userType = 5;
+        int32 createdById = 6;
+        string createdByName = 7;
+        bool isActive = 8;
+        string createdAt = 9;
+        string updatedAt = 10;
+
+        repeated FieldResponse fieldResponses = 11;
+        
+        message FieldResponse {
+            Field field = 1;
+            string metadata = 2;
+        }
+
+        message Field {
+            string label = 1;
+        }
+
+        Form form = 12;
+
+        message Form {
+            string name = 1;
+        }
+    }
+}
+
+message GetListFieldResponsesByReferenceCodeAndNameRequest {
+    int32 platformId = 1;
+    repeated string referenceCodes = 2;
+    string fieldName = 3;
+}
+
+message GetListFieldResponsesByReferenceCodeAndNameResponse {
+    repeated FieldResponse fieldResponses = 1;
+    
+    message FieldResponse {
+        int32 id = 1;
+        string metadata = 2;
+
+        Field field = 3;
+
+        message Field {
+            string label = 1;
+        }
+
+        Response response = 4;
+
+        message Response {
+            string referenceCode = 1;
+        }
+    }
+}
+
+message GetLatestFormResponseRequest {
+    int32 platformId = 1;
+    int32 customerId = 2;
+    int32 currentVisitId = 3;
+    string formType = 4;
+}
+
+message GetLatestFormResponseResponse {
+    repeated FormResponse formResponses = 1;
+
+    message FormResponse {
+        int32 id = 1;
+        int32 platformId = 2;
+        int32 formId = 3;
+        string referenceCode = 4;
+        string userType = 5;
+        int32 createdById = 6;
+        string createdByName = 7;
+        bool isActive = 8;
+        string createdAt = 9;
+        string updatedAt = 10;
+
+        repeated FieldResponse fieldResponses = 11;
+        
+        message FieldResponse {
+            Field field = 1;
+            string metadata = 2;
+        }
+
+        message Field {
+            string label = 1;
+        }
+
+        Form form = 12;
+
+        message Form {
+            string name = 1;
+        }
+    }
+}
+
+message UpdateListDiseaseRequest {
+    int32 platformId = 1;
+    repeated string  options = 2;
+}
+
+message UpdateListDiseaseResponse {
+}
+
+message GetReExaminationDatesByReferenceCodesRequest {
+    int32 platformId = 1;
+    repeated string referenceCodes = 2;
+}
+
+message GetReExaminationDatesByReferenceCodesResponse {
+    repeated string reExaminationDates = 1;
+}
+
+message GetListFieldsByIdsRequest {
+    int32 platformId = 1;
+    repeated int32 fieldIds = 2;
+}
+
+message GetListFieldsByIdsResponse {
+    repeated Field fields = 1;
+
+    message Field {
+        int32 id = 1;
+        string label = 2;
+        string type = 3;
+        string metadata = 4;
+    }
+}
+
+message GetOrCreateFieldResponsesByReferenceCodeAndNamesRequest {
+    int32 platformId = 1;
+    string referenceCode = 2;
+    repeated string fieldNames = 3;
+    string formType = 4;
+}
+
+message GetOrCreateFieldResponsesByReferenceCodeAndNamesResponse {
+    repeated FieldResponse fieldResponses = 1;
+    
+    message FieldResponse {
+        int32 id = 1;
+        string metadata = 2;
+
+        Field field = 3;
+
+        message Field {
+            string label = 1;
+        }
+
+        Response response = 4;
+
+        message Response {
+            string referenceCode = 1;
+        }
+    }
+}
+
+message SaveCheckupFormPdfRequest {
+    int32 platformId = 1;
+    string referenceCode = 2;
+}
+
+message SaveCheckupFormPdfResponse {
+    
+}

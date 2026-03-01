@@ -1,0 +1,220 @@
+name: O2 Clinic Backend Production CI/CD
+
+on:
+  push:
+    branches:
+      - production
+  pull_request:
+    branches:
+      - production
+
+jobs:
+  check-commit-message:
+    name: Check commit message for 'no-ci' and 'fast-cd'
+    runs-on: ubuntu-latest
+    outputs:
+      skip_ci: ${{ steps.check_message.outputs.skip_ci }}
+      use_fast_cd: ${{ steps.check_message.outputs.use_fast_cd }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Get commit message
+        id: get_message
+        run: |
+          COMMIT_MESSAGE=$(git log -1 --pretty=%B | sed ':a;N;$!ba;s/\n/ /g')
+          echo "Commit message: $COMMIT_MESSAGE"
+          echo "COMMIT_MESSAGE=$COMMIT_MESSAGE" >> "$GITHUB_ENV"
+
+      - name: Check for 'no-ci' and 'fast-cd'
+        id: check_message
+        run: |
+          if [[ "$COMMIT_MESSAGE" == *"no-ci"* ]]; then
+            echo "skip_ci=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip_ci=false" >> "$GITHUB_OUTPUT"
+          fi
+
+          if [[ "$COMMIT_MESSAGE" == *"fast-cd"* ]]; then
+            echo "use_fast_cd=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "use_fast_cd=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  ci:
+    name: Test source code
+    runs-on: ubuntu-latest
+    needs: check-commit-message
+    if: needs.check-commit-message.outputs.skip_ci == 'false'
+    permissions: write-all
+    strategy:
+      matrix:
+        node-version: ["18.x"]
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Install Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+
+      - name: Cache node modules
+        id: node-modules-cache
+        uses: actions/cache@v4
+        with:
+          path: node_modules
+          key: ${{ runner.os }}-node_modules-${{ hashFiles('**/package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-node_modules-
+
+      # - name: Install dependencies
+      #   if: steps.node-modules-cache.outputs.cache-hit != 'true'
+      #   run: npm install
+
+      # - name: Run ESLint
+      #   run: npx eslint . --ext .js,.jsx,.ts,.tsx --max-warnings 0
+
+      # - name: Generate prisma
+      #   run: |
+      #     npx prisma generate
+
+      # - name: Build
+      #   run: |
+      #     npm run build
+
+      - name: check folder
+        run: ls -la
+
+      - name: get SHORT_SHA
+        id: get_sha
+        run: |
+          SHORT_SHA=$(git rev-parse --short ${{ github.sha }})
+          echo "SHORT_SHA=$SHORT_SHA" >> "$GITHUB_OUTPUT"
+          echo "SHORT_SHA=$SHORT_SHA"
+    outputs:
+      SHORT_SHA: ${{ steps.get_sha.outputs.SHORT_SHA }}
+
+  build-test-push:
+    name: Build, test and push Docker image
+    runs-on: ubuntu-latest
+    needs: ci
+    if: needs.check-commit-message.outputs.skip_ci == 'false' && github.event_name == 'push'
+    env: 
+      SHORT_SHA: ${{ needs.ci.outputs.SHORT_SHA }}
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ vars.GHCR_USERNAME }}
+          password: ${{ secrets.GHCR_TOKEN }}
+
+      - name: Build and push
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: ./docker/beta/Dockerfile
+          push: true
+          platforms: linux/amd64 
+          tags: |
+            ghcr.io/colorme-business-development/${{ github.event.repository.name }}-production:${{ env.SHORT_SHA }}
+            ghcr.io/colorme-business-development/${{ github.event.repository.name }}-production:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Confirm successful push
+        run: |
+          echo "✅ Docker images built and pushed successfully to GHCR:"
+          echo "   - ghcr.io/colorme-business-development/${{ github.event.repository.name }}-production:${{ env.SHORT_SHA }}"
+          echo "   - ghcr.io/colorme-business-development/${{ github.event.repository.name }}-production:latest"
+
+  check-deploy-method:
+    name: Check deploy method
+    runs-on: ubuntu-latest
+    needs: [build-test-push, check-commit-message]
+    if: needs.check-commit-message.outputs.skip_ci == 'false' && github.event_name == 'push'
+    outputs:
+      use_fast_cd: ${{ needs.check-commit-message.outputs.use_fast_cd }}
+    steps:
+      - name: Determine deploy method
+        run: |
+          if [[ "${{ needs.check-commit-message.outputs.use_fast_cd }}" == "true" ]]; then
+            echo "Using fast-cd deployment method (SSM restart)"
+          else
+            echo "Using instance refresh deployment method"
+          fi
+
+  deploy-fast:
+    name: Deploy using fast method (SSM restart)
+    runs-on: ubuntu-latest
+    needs: [build-test-push, check-deploy-method]
+    if: needs.check-deploy-method.outputs.use_fast_cd == 'true'
+    env:
+      ASG_NAME: o2skin-backend-asg
+    steps:
+      - name: Setup AWS CLI
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.O2_CLINIC_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.O2_CLINIC_SECRET_ACCESS_KEY }}
+          aws-region: ${{ vars.O2_CLINIC_REGION }}
+
+      - name: Describe auto scaling group
+        run : |
+          aws autoscaling describe-auto-scaling-groups --auto-scaling-group-names ${{ env.ASG_NAME }} --region ${{ vars.O2_CLINIC_REGION }} > auto-scaling-group.json
+          cat auto-scaling-group.json
+
+      - name: Extract instanceIds
+        id: get-instance-ids
+        run: |
+          instanceids=$(jq -r '.AutoScalingGroups[0].Instances[].InstanceId' auto-scaling-group.json | tr '\n' ' ')
+          echo "Instance IDs: $instanceids"
+          echo "instanceids=$instanceids" >> "$GITHUB_ENV"
+
+      - name: Send command to instances
+        run: |
+          for instanceid in ${{ env.instanceids }}; do
+            echo "Sending command to $instanceid"
+            aws ssm send-command --document-name "AWS-RunShellScript" --instance-ids $instanceid --parameters commands='["cd /home/ubuntu/beta","sudo ./restart-docker-compose.sh"]' --region ${{ vars.O2_CLINIC_REGION }} --output text
+          done
+
+  deploy-instance-refresh:
+    name: Deploy using Instance Refresh (with rollback)
+    runs-on: ubuntu-latest
+    needs: [build-test-push, check-deploy-method]
+    if: needs.check-deploy-method.outputs.use_fast_cd == 'false'
+    env:
+      ASG_NAME: o2skin-backend-asg
+    steps:
+      - name: Setup AWS CLI
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.O2_CLINIC_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.O2_CLINIC_SECRET_ACCESS_KEY }}
+          aws-region: ${{ vars.O2_CLINIC_REGION }}
+
+      - name: Start Instance Refresh with Auto Rollback
+        id: start-refresh
+        run: |
+          echo "Starting instance refresh for ASG: ${{ env.ASG_NAME }}"
+          REFRESH_ID=$(aws autoscaling start-instance-refresh \
+            --auto-scaling-group-name ${{ env.ASG_NAME }} \
+            --region ${{ vars.O2_CLINIC_REGION }} \
+            --preferences '{
+              "InstanceWarmup": 300,
+              "MinHealthyPercentage": 100,
+              "SkipMatching": false,
+              "ScaleInProtectedInstances": "Ignore",
+              "StandbyInstances": "Terminate"
+            }' \
+            --query 'InstanceRefreshId' \
+            --output text)
+          echo "Instance Refresh ID: $REFRESH_ID"
+          echo "refresh_id=$REFRESH_ID" >> "$GITHUB_ENV"

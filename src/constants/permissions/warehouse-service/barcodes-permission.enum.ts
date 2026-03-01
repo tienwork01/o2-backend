@@ -1,0 +1,9 @@
+enum BarcodesPermission {
+  GET_BARCODES = 'GET_BARCODES',
+  GET_BARCODE = 'GET_BARCODE',
+  CREATE_BARCODE = 'CREATE_BARCODE',
+  UPDATE_BARCODE = 'UPDATE_BARCODE',
+  EXPORT_BARCODES = 'EXPORT_BARCODES',
+}
+
+export default BarcodesPermission;

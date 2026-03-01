@@ -1,0 +1,238 @@
+syntax = "proto3";
+package communication;
+
+import "thirdparty/protovalidate/validate/validate.proto";
+
+service PromotionServices {
+  rpc getListPromotionsForOrder(GetListPromotionsForOrderRequest) returns (GetListPromotionsForOrderResponse);
+  rpc applyPromotionsInCreateOrder(ApplyPromotionsInCreateOrderRequest) returns (ApplyPromotionsInCreateOrderResponse);
+  rpc updateSpentAmountInPromotions(UpdateSpentAmountInPromotionsRequest) returns (UpdateSpentAmountInPromotionsResponse);
+  rpc getListPromotionsByIds (GetListPromotionsByIdsRequest) returns (GetListPromotionsByIdsResponse);
+  rpc createAmbassadorVoucherUsage (CreateAmbassadorVoucherUsageRequest) returns (CreateAmbassadorVoucherUsageResponse);
+  rpc deleteAmbassadorVoucherUsage (DeleteAmbassadorVoucherUsageRequest) returns (DeleteAmbassadorVoucherUsageResponse);
+  rpc findVoucherById (FindVoucherByIdRequest) returns (FindVoucherByIdResponse);
+  rpc updateVoucherStatus (UpdateVoucherStatusRequest) returns (UpdateVoucherStatusResponse);
+  rpc updateVoucherExpiration (UpdateVoucherExpirationRequest) returns (UpdateVoucherExpirationResponse);
+}
+
+message GetUser {
+  int32 platformId = 1;
+}
+
+message GetListPromotionsForOrderRequest {
+  GetUser creatorUser = 1;
+  FindPromotionsInCreateOrder filter = 2;
+}
+
+message FindPromotionsInCreateOrder {
+  int32 customerId = 1;
+  int32 branchId = 2;
+  repeated OrderItem orderItems = 3;
+
+  message OrderItem {
+    int32 productId = 1;
+    int32 quantity = 2;
+    double sellingPrice = 3;
+  }
+}
+
+message GetListPromotionsForOrderResponse {
+  repeated Promotion promotionsForOrder = 1;
+
+  message Promotion {
+    int32 id = 1;
+    int32 platform_id = 2;
+    string code = 3;
+    string name = 4;
+    string description = 5;
+    string type = 6;
+    string status = 7;
+    double budget = 8;
+    double spent_amount = 9;
+    string start_date = 10;
+    string end_date = 11;
+    bool is_active = 12;
+    string created_at = 13;
+    string updated_at = 14;
+    Benefits benefits = 15;
+    
+    message Benefits {
+      repeated VoucherBasedOnProductQuantity product_quantity = 1;
+    
+      message VoucherBasedOnProductQuantity {
+        int32 voucher_id = 1;
+        string voucher_code = 2;
+        int32 min_quantity = 3;
+        int32 max_quantity = 4;
+        int32 product_id = 5;
+        string product_name = 6;
+        string sku = 7;
+        double discount_amount = 8;
+        double discount_rate = 9;
+      }
+    }
+  }
+}
+
+message ApplyPromotionsInCreateOrderRequest {
+  GetUser creatorUser = 1;
+  ApplyPromotionsInCreateOrder filter = 2;
+
+  message ApplyPromotionsInCreateOrder {
+    int32 customerId = 1;
+    int32 branchId = 2;
+    repeated OrderItem orderItems = 3;
+
+    message OrderItem {
+      int32 productId = 1;
+      int32 quantity = 2;
+      double sellingPrice = 3;
+      double discountAmount = 4;
+      int32 discountRate = 5;
+    }
+
+    repeated int32 promotionIds = 4;
+    repeated int32 voucherIds = 5;
+    int32 orderId = 6;
+    repeated int32 oldVoucherIds = 7;
+  }
+}
+
+message ApplyPromotionsInCreateOrderResponse {
+  repeated PromotionBenefitsForItem promotionBenefitsForItems = 1;
+  repeated PromotionInfo promotionBenefitsForOrder = 2;
+
+  message PromotionBenefitsForItem {
+    int32 product_id = 1;
+    int32 quantity = 2;
+    double selling_price = 3;
+    PromotionDetails promotion = 4;
+    
+    message PromotionDetails {
+      double discount_amount = 1;
+      repeated PromotionInfo info = 2;
+      
+    }
+  }
+
+  message PromotionInfo {
+        int32 id = 1;
+        int32 platform_id = 2;
+        string name = 3;
+        optional string description = 4;
+        optional string code = 5;
+        string type = 6;
+        string status = 7;
+        bool applied_with_other_types = 8;
+        double budget = 9;
+        double spent_amount = 10;
+        string start_date = 11;
+        string end_date = 12;
+        bool is_active = 13;
+        string created_at = 14;
+        string updated_at = 15;
+        bool over_budget = 16;
+        VoucherInfo voucher = 17;
+        
+        message VoucherInfo {
+          int32 voucher_id = 1;
+          string voucher_code = 2;
+          optional int32 min_quantity = 3;
+          optional int32 max_quantity = 4;
+          optional double discount_amount = 5;
+          optional string discount_rate = 6;
+          optional int32 product_id = 7;
+          optional string product_name = 8;
+          optional string sku = 9;
+          repeated int32 condition_product_ids = 10;
+          double actual_discount = 11;
+        }
+      } 
+}
+
+message UpdateSpentAmountInPromotionsRequest {
+  GetUser creatorUser = 1;
+  repeated Promotion promotions = 2;
+
+  message Promotion {
+    int32 promotionId = 1;
+    double spentAmount = 2;
+  }
+}
+
+message UpdateSpentAmountInPromotionsResponse {
+  repeated int32 updatedPromotionIds = 1;
+}
+
+message GetListPromotionsByIdsRequest {
+  int32 platformId = 1;
+  repeated int32 ids = 2;
+}
+
+message GetListPromotionsByIdsResponse {
+  repeated Promotion promotions = 1;
+
+  message Promotion {
+    int32 id = 1;
+    string name = 2;
+    string code = 3;
+    string promotionType = 4;
+  }
+}
+
+message CreateAmbassadorVoucherUsageRequest {
+  int32 platformId = 1;
+  int32 customerId = 2;
+  string customerPhone = 3;
+  string customerName = 4;
+  int32 voucherId = 5;
+}
+
+message CreateAmbassadorVoucherUsageResponse {
+  string result = 1;
+}
+
+message DeleteAmbassadorVoucherUsageRequest {
+  int32 platformId = 1;
+  int32 customerId = 2;
+  int32 voucherId = 3;
+}
+
+message DeleteAmbassadorVoucherUsageResponse {
+  string result = 1;
+}
+
+message FindVoucherByIdRequest {
+  int32 platformId = 1;
+  int32 voucherId = 2;
+}
+
+message FindVoucherByIdResponse {
+  Voucher voucher = 1;
+
+  message Voucher {
+    int32 platformId = 1;
+  int32 customerId = 2;
+  }
+}
+
+message UpdateVoucherStatusRequest {
+  int32 platformId = 1;
+  repeated int32 voucherIds = 2;
+  bool status = 3;
+}
+
+message UpdateVoucherStatusResponse {
+  string result = 1;
+}
+
+message UpdateVoucherExpirationRequest {
+  int32 platformId = 1;
+  repeated int32 voucherIds = 2;
+  string date = 3;
+}
+
+message UpdateVoucherExpirationResponse {
+  string result = 1;
+}
+

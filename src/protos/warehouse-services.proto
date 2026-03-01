@@ -1,0 +1,524 @@
+syntax = "proto3";
+package communication;
+
+import "thirdparty/protovalidate/validate/validate.proto";
+
+message CreatorUser {
+  int32 id = 1;
+  int32 platformId = 2;
+  string phone = 3;
+  repeated int32 branchIds = 4;
+  string name = 5;
+  string avatarUrl = 6;
+  int32 titleId = 7;
+}
+
+service WarehouseServices {
+  rpc checkAvailableQuantity (CheckAvailableQuantityRequest) returns (CheckAvailableQuantityResponse);
+  rpc createExportRequest (CreateExportRequestRequest) returns (CreateExportRequestResponse);
+  rpc cancelExportRequest (CancelExportRequestRequest) returns (CancelExportRequestResponse);
+  rpc deleteExportRequestById (DeleteExportRequestRequest) returns (DeleteExportRequestResponse);
+  rpc createImportRequest (CreateImportRequestRequest) returns (CreateImportRequestResponse);
+  rpc cancelImportRequest (CancelImportRequestRequest) returns (CancelImportRequestResponse);
+  rpc deleteImportRequestById (DeleteImportRequestRequest) returns (DeleteImportRequestResponse);
+  rpc validateBarcodeStocks (ValidateBarcodeStocksRequest) returns (ValidateBarcodeStocksResponse);
+  rpc validateBarcodeStocksWithQuantities (ValidateBarcodeStocksWithQuantitiesRequest) returns (ValidateBarcodeStocksWithQuantitiesResponse);
+  rpc createExportTransaction (CreateExportTransactionRequest) returns (CreateExportTransactionResponse);
+  rpc deleteExportTransactionById (DeleteExportTransactionRequest) returns (DeleteExportTransactionResponse);
+  rpc createImportTransaction (CreateImportTransactionRequest) returns (CreateImportTransactionResponse);
+  rpc deleteImportTransactionById (DeleteImportTransactionRequest) returns (DeleteImportTransactionResponse);
+  rpc createExportRequestWithExportTransaction (CreateExportRequestWithExportTransactionRequest) returns (CreateExportRequestWithExportTransactionResponse);
+  rpc createImportRequestWithImportTransaction (CreateImportRequestWithImportTransactionRequest) returns (CreateImportRequestWithImportTransactionResponse);
+  rpc searchByBarcode (SearchByBarcodeRequest) returns (SearchByBarcodeResponse);
+  rpc getProductStockQuantities (GetProductStockQuantitiesRequest) returns (GetProductStockQuantitiesResponse);
+  rpc exportWarehouseImportTransaction (ExportWarehouseImportTransactionRequest) returns (ExportWarehouseImportTransactionResponse);
+  rpc exportWarehouseExportTransaction (ExportWarehouseExportTransactionRequest) returns (ExportWarehouseExportTransactionResponse);
+  rpc getAmountToBeExported (GetAmountToBeExportedRequest) returns (GetAmountToBeExportedResponse);
+  rpc getAmountToBeImported (GetAmountToBeImportedRequest) returns (GetAmountToBeImportedResponse);
+  rpc getStocks (GetStocksRequest) returns (GetStocksResponse);
+  rpc getImportRequestByReferenceCode (GetImportRequestByReferenceCodeRequest) returns (GetImportRequestByReferenceCodeResponse);
+  rpc getProductStocks (GetProductStocksRequest) returns (GetProductStocksResponse);
+  rpc getAmountOfProductExportedSkinCare (GetAmountOfProductExportedSkinCareRequest) returns (GetAmountOfProductExportedSkinCareResponse);
+}
+
+message CheckAvailableQuantityRequest {
+  int32 platformId = 1;
+  int32 warehouseId = 2;
+  repeated Item items = 3;
+
+  message Item {
+      int32 productId = 1;
+      int32 requestedQuantity = 2;
+  }
+}
+
+message CheckAvailableQuantityResponse {
+  bool isAvailable = 1;
+}
+
+message CreateExportRequestRequest {
+  CreatorUser creatorUser = 1;
+  Body body = 2;
+
+  message Body {
+      string referenceCode = 4;
+      int32 typeId = 5;
+      int32 warehouseId = 6;
+      string note = 7;
+      repeated BodyItem items = 8;
+
+      message BodyItem {
+          int32 productId = 1;
+          string productName = 2;
+          string sku = 3;
+          int32 uomId = 4;
+          string uomName = 5;
+          int32 lineItemId = 6;
+          int32 requestedQuantity = 7;
+      }
+  }
+}
+
+message CreateExportRequestResponse {
+  int32 createdExportRequestId = 1;
+}
+
+message CancelExportRequestRequest {
+  int32 platformId = 1;
+  string referenceCode = 2;
+}
+
+message CancelExportRequestResponse {
+  int32 canceledExportRequestId = 1;
+}
+
+message DeleteExportRequestRequest {
+  int32 platformId = 1;
+  int32 exportRequestId = 2;
+}
+
+message DeleteExportRequestResponse {
+  int32 deletedExportRequestId = 1;
+}
+
+message CreateImportRequestRequest {
+  CreatorUser creatorUser = 1;
+  Body body = 2;
+
+  message Body {
+      string referenceCode = 4;
+      int32 typeId = 5;
+      int32 warehouseId = 6;
+      string note = 7;
+      repeated BodyItem items = 8;
+
+      message BodyItem {
+          int32 productId = 1;
+          string productName = 2;
+          string sku = 3;
+          int32 uomId = 4;
+          string uomName = 5;
+          int32 lineItemId = 6;
+          int32 requestedQuantity = 7;
+      }
+  }
+}
+
+message CreateImportRequestResponse {
+  int32 createdImportRequestId = 1;
+}
+
+message CancelImportRequestRequest {
+  int32 platformId = 1;
+  string referenceCode = 2;
+}
+
+message CancelImportRequestResponse {
+  int32 canceledImportRequestId = 1;
+}
+
+message DeleteImportRequestRequest {
+  int32 platformId = 1;
+  int32 importRequestId = 2;
+}
+
+message DeleteImportRequestResponse {
+  int32 deletedImportRequestId = 1;
+}
+
+message ValidateBarcodeStocksRequest {
+  int32 platformId = 1;
+  int32 warehouseId = 2;
+  int32 stockZoneId = 3;
+  repeated int32 barcodeIds = 4;
+
+}
+
+message ValidateBarcodeStocksResponse {
+  bool isValid = 1;
+}
+
+message ValidateBarcodeStocksWithQuantitiesRequest {
+  int32 platformId = 1;
+  int32 warehouseId = 2;
+  int32 stockZoneId = 3;
+  repeated Item items = 4;
+
+  message Item {
+      int32 barcodeId = 1;
+      int32 quantity = 2;
+  }  
+}
+
+message ValidateBarcodeStocksWithQuantitiesResponse {
+  bool isValid = 1;
+}
+
+message CreateExportTransactionRequest {
+  CreatorUser creatorUser = 1;
+  Body body = 2;
+
+  message Body {
+      int32 requestId = 1;
+      int32 stockZoneId = 2;
+      repeated BodyItem transactionItems = 3;
+
+      message BodyItem {
+          int32 itemLineId = 1;
+          int32 barcodeId = 2;
+          int32 quantity = 3;
+      }
+  }
+}
+
+message CreateExportTransactionResponse {
+  int32 createdExportTransactionId = 1;
+}
+
+message DeleteExportTransactionRequest {
+  int32 platformId = 1;
+  int32 exportTransactionId = 2;
+}
+
+message DeleteExportTransactionResponse {
+  int32 deletedExportTransactionId = 1;
+}
+
+message CreateImportTransactionRequest {
+  CreatorUser creatorUser = 1;
+  Body body = 2;
+
+  message Body {
+      int32 requestId = 1;
+      int32 stockZoneId = 2;
+      repeated BodyItem transactionItems = 3;
+
+      message BodyItem {
+          int32 itemLineId = 1;
+          int32 barcodeId = 2;
+          int32 quantity = 3;
+      }
+  }
+}
+
+message CreateImportTransactionResponse {
+  int32 createdImportTransactionId = 1;
+}
+
+message DeleteImportTransactionRequest {
+  int32 platformId = 1;
+  int32 importTransactionId = 2;
+}
+
+message DeleteImportTransactionResponse {
+  int32 deletedImportTransactionId = 1;
+}
+
+message CreateExportRequestWithExportTransactionRequest {
+  CreatorUser creatorUser = 1;
+  Body body = 2;
+
+  message Body {
+      string referenceCode = 4;
+      int32 typeId = 5;
+      int32 warehouseId = 6;
+      string note = 7;
+      repeated BodyItem items = 8;
+
+      message BodyItem {
+          int32 productId = 1;
+          string productName = 2;
+          string sku = 3;
+          int32 uomId = 4;
+          string uomName = 5;
+          int32 lineItemId = 6;
+          int32 requestedQuantity = 7;
+      }
+
+      int32 stockZoneId = 9;
+      repeated TransactionItem transactionItems = 10;
+
+      message TransactionItem {
+          int32 itemLineId = 1;
+          int32 barcodeId = 2;
+          int32 quantity = 3;
+      }
+  }
+}
+
+message CreateExportRequestWithExportTransactionResponse {
+  int32 createdExportRequestId = 1;
+  int32 createdExportTransactionId = 2;
+}
+
+message CreateImportRequestWithImportTransactionRequest {
+  CreatorUser creatorUser = 1;
+  Body body = 2;
+
+  message Body {
+      string referenceCode = 4;
+      int32 typeId = 5;
+      int32 warehouseId = 6;
+      string note = 7;
+      repeated BodyItem items = 8;
+
+      message BodyItem {
+          int32 productId = 1;
+          string productName = 2;
+          string sku = 3;
+          int32 uomId = 4;
+          string uomName = 5;
+          int32 lineItemId = 6;
+          int32 requestedQuantity = 7;
+      }
+
+      int32 stockZoneId = 9;
+      repeated TransactionItem transactionItems = 10;
+  
+      message TransactionItem {
+          int32 itemLineId = 1;
+          int32 barcodeId = 2;
+          int32 quantity = 3;
+      }
+  }
+}
+
+message CreateImportRequestWithImportTransactionResponse {
+  int32 createdImportRequestId = 1;
+  int32 createdImportTransactionId = 2;
+}
+
+message SearchByBarcodeRequest {
+  int32 platformId = 1;
+  string barcode = 2;
+  int32 warehouseId = 3;
+  int32 stockZoneId = 4;
+}
+
+message SearchByBarcodeResponse {
+  repeated Barcode barcodes = 1;
+
+  message Barcode {
+    int32 id = 1;
+    int32 platformId = 2;
+    int32 productId = 3;
+    string productName = 4;
+    string sku = 5;
+    int32 uomId = 6;
+    string uomName = 7;
+    string lotNumber = 8;
+    string mfgDate = 9;
+    string expDate = 10;
+    string barcode = 11;
+    bool isActive = 12;
+    string createdAt = 13;
+    string updatedAt = 14;
+  }
+}
+
+message GetProductStockQuantitiesRequest {
+  int32 platformId = 1;
+  int32 warehouseId = 2;
+  int32 stockZoneId = 3;
+  repeated int32 productIds = 4;
+}
+
+message GetProductStockQuantitiesResponse {
+  repeated BarcodeStocks barcodeStocks = 1;
+
+  message BarcodeStocks {
+    int32 warehouseId = 1;
+    int32 stockZoneId = 2;
+    int32 quantity = 3;
+    int32 productId = 4;
+  }
+}
+
+message ExportWarehouseExportTransactionRequest{
+  int32 platformId = 1;
+  Filter filter = 2;
+  message Filter {
+    repeated int32 warehouseIds = 1;
+    string from = 2;
+    string to = 3;
+    int32 limit = 4;
+    int32 offset = 5;
+  }
+}
+
+message ExportWarehouseExportTransactionResponse{
+  repeated ExportTransaction results = 1;
+  message ExportTransaction {
+    string updatedAt = 1;
+    string sku = 2;
+    string productName = 3;
+    string uomName = 4;
+    string branchName = 5;
+    string warehouseName = 6;
+    string stockZoneName = 7;
+    string typeName = 8;
+    int32 quantity = 9;
+    string barcode = 10;
+    string lotNumber = 11;
+    string code = 12;
+    string requestCode = 13;
+    string requestReferenceCode = 14;
+  }
+}
+
+message ExportWarehouseImportTransactionRequest{
+  int32 platformId = 1;
+  Filter filter = 2;
+  message Filter {
+    repeated int32 warehouseIds = 1;
+    string from = 2;
+    string to = 3;
+    int32 limit = 4;
+    int32 offset = 5;
+  }
+}
+
+message ExportWarehouseImportTransactionResponse{
+  repeated ImportTransaction results = 1;
+  message ImportTransaction {
+    string updatedAt = 1;
+    string sku = 2;
+    string productName = 3;
+    string uomName = 4;
+    string branchName = 5;
+    string warehouseName = 6;
+    string stockZoneName = 7;
+    string typeName = 8;
+    int32 quantity = 9;
+    string barcode = 10;
+    string lotNumber = 11;
+    string code = 12;
+    string requestCode = 13;
+    string requestReferenceCode = 14;
+  }
+}
+
+message GetAmountToBeExportedRequest {
+  int32 platformId = 1;
+}
+
+message GetAmountToBeExportedResponse {
+  repeated Product products = 1;
+
+  message Product {
+    int32 productId = 1;
+    string productName = 2;
+    string sku = 3;
+    int32 uomId = 4;
+    string uomName = 5;
+    int32 warehouseId = 6;
+    int32 quantityToExport = 7;
+  } 
+}
+
+message GetAmountToBeImportedRequest {
+  int32 platformId = 1;
+}
+
+message GetAmountToBeImportedResponse {
+  repeated Product products = 1;
+
+  message Product {
+    int32 productId = 1;
+    string productName = 2;
+    string sku = 3;
+    int32 uomId = 4;
+    string uomName = 5;
+    int32 warehouseId = 6;
+    int32 quantityToImport = 7;
+  } 
+}
+
+message GetStocksRequest {
+  int32 platformId = 1;
+}
+
+message GetStocksResponse {
+  repeated Stock stocks = 1;
+
+  message Stock {
+    int32 productId = 1;
+    string productName = 2;
+    string sku = 3;
+    int32 uomId = 4;
+    string uomName = 5;
+    int32 warehouseId = 6;
+    int32 physicalQuantity = 7;
+  }
+}
+
+message GetImportRequestByReferenceCodeRequest {
+  int32 platformId = 1;
+  string referenceCode = 2;
+}
+
+message GetImportRequestByReferenceCodeResponse {
+  ImportRequest importRequest = 1;
+
+  message ImportRequest {
+    int32 id = 1;
+    repeated ImportRequestItem items = 2;
+
+    message ImportRequestItem {
+      int32 lineItemId = 1;
+      int32 requestedQuantity = 2;
+      int32 importedQuantity = 3;
+    }
+  }
+}
+
+message GetProductStocksRequest {
+  int32 platformId = 1;
+  repeated int32 productIds = 2;
+  int32 warehouseId = 3;
+}
+
+message GetProductStocksResponse {
+  repeated ProductStock productStocks = 1;
+
+  message ProductStock {
+    int32 availableQuantity = 1;
+    int32 productId = 2;
+  }
+}
+
+message GetAmountOfProductExportedSkinCareRequest {
+  int32 platformId = 1;
+  string from = 2;
+  string to = 3;
+}
+
+message GetAmountOfProductExportedSkinCareResponse {
+  repeated ExportedSkinCare exportedSkinCares = 1;
+
+  message ExportedSkinCare {
+    int32 warehouseId = 1;
+    int32 productId = 2;
+    int32 exportedSkinCareQuantity = 3;
+  }
+}

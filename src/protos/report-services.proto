@@ -1,0 +1,69 @@
+syntax = "proto3";
+package communication;
+
+import "thirdparty/protovalidate/validate/validate.proto";
+
+service ReportServices {
+    rpc updateCashierOrConsultor (UpdateCashierOrConsultorRequest) returns (UpdateCashierOrConsultorResponse);
+    rpc updateCreatorCustomer (UpdateCreatorCustomerRequest) returns (UpdateCreatorCustomerResponse);
+    rpc updateCreatorServiceUsage (UpdateCreatorServiceUsageRequest) returns (UpdateCreatorServiceUsageResponse);
+    rpc updateCommissionRevenueConsultantByVisitId (UpdateCommissionRevenueConsultantByVisitIdRequest) returns (UpdateCommissionRevenueConsultantByVisitIdResponse);
+    rpc createDiagnosisAndSymptomLog (CreateDiagnosisAndSymptomLogRequest) returns (CreateDiagnosisAndSymptomLogResponse);
+    rpc getVipServiceProductIds (GetVipServiceProductIdsRequest) returns (GetVipServiceProductIdsResponse);
+}
+
+message UpdateCashierOrConsultorRequest {
+    int32 platformId = 1;
+    string orderCode = 2;
+}
+
+message UpdateCashierOrConsultorResponse {
+    string result = 1;
+}
+
+message UpdateCreatorCustomerRequest {
+    int32 platformId = 1;
+    int32 customerId = 2;
+}
+
+message UpdateCreatorCustomerResponse {
+    string result = 1;
+}
+
+message UpdateCreatorServiceUsageRequest {
+    int32 platformId = 1;
+    int32 serviceUsageId = 2;
+}
+
+message UpdateCreatorServiceUsageResponse {
+    string result = 1;
+}
+
+message UpdateCommissionRevenueConsultantByVisitIdRequest {
+    int32 platformId = 1;
+    int32 visitId = 2;
+}
+
+message UpdateCommissionRevenueConsultantByVisitIdResponse {
+    string result = 1;
+}
+
+message CreateDiagnosisAndSymptomLogRequest {
+    int32 platformId = 1;
+    int32 visitId = 2;
+    repeated string diagnosis = 3;
+    repeated string symptom = 4;
+}
+
+message CreateDiagnosisAndSymptomLogResponse {
+    string result = 1;
+}
+
+message GetVipServiceProductIdsRequest {
+    int32 platformId = 1;
+    repeated int32 vipServiceTypeIds = 2;
+}
+
+message GetVipServiceProductIdsResponse {
+    repeated int32 productIds = 1;
+}

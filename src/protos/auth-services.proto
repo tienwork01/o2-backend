@@ -1,0 +1,122 @@
+syntax = "proto3";
+package communication;
+
+import "thirdparty/protovalidate/validate/validate.proto";
+import "google/protobuf/wrappers.proto";
+
+service AuthServices {
+    rpc findStaffById (FindStaffByIdRequest) returns (FindStaffByIdResponse);
+    rpc findStaffByTitleIds (FindStaffByTitleIdsRequest) returns (FindStaffByTitleIdsResponse);
+    rpc getQRCodeToken (GetQRCodeTokenRequest) returns (GetQRCodeTokenResponse);
+    rpc getListActiveStaffIdsByIds (GetListActiveStaffIdsByIdsRequest) returns (GetListActiveStaffIdsByIdsResponse);
+    rpc getListUsers (GetListUsersRequest) returns (GetListUsersResponse);
+    rpc getListRolesByIds (GetListRolesByIdsRequest) returns (GetListRolesByIdsResponse);
+    rpc signData (GetSignDataRequest) returns (GetSignDataResponse);
+}
+
+message FindStaffByIdRequest {
+  int32 platformId = 1;
+  repeated int32 staffIds = 2;
+}
+
+message FindStaffByIdResponse {
+  repeated Staff staffs = 1;
+
+  message Staff {
+    int32 staffId = 1;
+    string staffName = 2;
+    string staffPhone = 3;
+    int32 staffTitleId = 4;
+    string staffLegalName = 5;
+    repeated string staffTitles = 6;
+    string staffAvatarUrl = 7;
+    string prescriptionInterconnectCode = 8;
+    string prescriptionInterconnectPassword = 9;
+  }
+}
+
+message FindStaffByTitleIdsRequest {
+  int32 platformId = 1;
+  repeated int32 titleIds = 2;
+}
+
+message FindStaffByTitleIdsResponse {
+  repeated Staff staffs = 1;
+
+  message Staff {
+    int32 staffId = 1;
+    string staffName = 2;
+    string staffPhone = 3;
+  }
+}
+
+message GetQRCodeTokenRequest {
+  int32 platformId = 1;
+  int32 customerId = 2;
+}
+
+message GetQRCodeTokenResponse {
+  string qrCodeToken = 1;
+}
+
+message GetListUsersRequest {
+  int32 platformId = 1;
+  int32 page = 2;
+  int32 pageSize = 3;
+  string search = 4;
+  repeated int32 categoryIds = 5;
+  repeated bool isActive = 6;
+  repeated int32 roleIds = 7;
+  int32 parentCategoryId = 8;
+}
+
+message GetListUsersResponse {
+  repeated User users = 1;
+  int64 total = 2;
+  int32 page = 3;
+  int32 pageSize = 4;
+  int32 totalPage = 5;
+
+  message User {
+    int32 id = 1;
+    string name = 2;
+    string phone = 3;
+    string email = 4;
+    string avatarUrl = 5;
+    string legalName = 6;
+  }
+}
+
+message GetListRolesByIdsRequest {
+  int32 platformId = 1;
+  repeated int32 ids = 2;
+}
+
+message GetListRolesByIdsResponse {
+  repeated Role roles = 1;
+
+  message Role {
+    int32 id = 1;
+    string name = 2;
+  }
+}
+
+message GetSignDataRequest {
+  int32 platformId = 1;
+  int32 userId = 2;
+  string data = 3;
+}
+
+message GetSignDataResponse {
+  string signature = 1;
+}
+
+// MOBILE
+message GetListActiveStaffIdsByIdsRequest {
+  int32 platformId = 1;
+  repeated int32 staffIds = 2;
+}
+
+message GetListActiveStaffIdsByIdsResponse {
+  repeated int32 activeStaffIds = 1;
+}

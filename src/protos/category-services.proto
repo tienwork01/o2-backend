@@ -1,0 +1,30 @@
+
+syntax = "proto3";
+package communication;
+
+import "thirdparty/protovalidate/validate/validate.proto";
+
+service CategoryServices {
+  rpc getProductServiceTitles(GetProductServiceTitlesRequest) returns (GetProductServiceTitlesResponse);
+}
+
+message GetProductServiceTitlesRequest {
+  int32 platformId = 1;
+  int32 productServiceId = 2;
+}
+
+message GetProductServiceTitlesResponse {
+  repeated ProductServiceTitles productServiceTitles = 1;
+
+  message ProductServiceTitles {
+    int32 id = 1;
+    int32 productServiceId = 2;
+    Title title = 3;
+
+    message Title {
+      int32 id = 1;
+      string name = 2;
+    }
+  }
+}
+

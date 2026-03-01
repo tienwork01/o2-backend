@@ -1,0 +1,6 @@
+enum PurchasingConfigurationPermission {
+  GET_PURCHASING_CONFIGURATIONS = 'GET_PURCHASING_CONFIGURATIONS',
+  UPDATE_PURCHASING_CONFIGURATION = 'UPDATE_PURCHASING_CONFIGURATION',
+}
+
+export default PurchasingConfigurationPermission;

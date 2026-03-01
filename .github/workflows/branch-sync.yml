@@ -1,0 +1,132 @@
+name: Branch Sync
+
+on:
+  push:
+    branches:
+      - production
+      - new
+
+permissions:
+  contents: write
+
+concurrency:
+  group: branch-sync
+  cancel-in-progress: false
+
+jobs:
+  production-fanout:
+    if: github.ref == 'refs/heads/production'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source branch
+        uses: actions/checkout@v4
+        with:
+          ref: production
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Configure git user
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Merge production into new and develop
+        env:
+          SOURCE: production
+        run: |
+          set -euo pipefail
+          
+          # Fetch all branches
+          git fetch origin "${SOURCE}" new develop || {
+            echo "::error::Failed to fetch branches"
+            exit 1
+          }
+
+          for TARGET in new develop; do
+            # Check if target branch exists
+            if ! git ls-remote --heads origin "${TARGET}" | grep -q "${TARGET}"; then
+              echo "::warning::Branch ${TARGET} does not exist. Skipping..."
+              continue
+            fi
+
+            git checkout -B "${TARGET}" "origin/${TARGET}"
+
+            # Check if merge is needed (skip if target already contains all commits from source)
+            if git merge-base --is-ancestor "origin/${SOURCE}" "origin/${TARGET}"; then
+              echo "Branch ${TARGET} already contains all commits from ${SOURCE}. Skipping merge."
+              continue
+            fi
+
+            # Attempt merge
+            if git merge --no-ff "origin/${SOURCE}" -m "chore: sync ${SOURCE} -> ${TARGET}"; then
+              # Push with error handling
+              if git push origin "${TARGET}"; then
+                echo "Merge ${SOURCE} -> ${TARGET} completed successfully."
+              else
+                echo "::error::Failed to push ${TARGET}. Check branch protection rules or permissions."
+                exit 1
+              fi
+            else
+              git merge --abort
+              echo "::error::Conflicts while merging ${SOURCE} into ${TARGET}. Resolve manually."
+              exit 1
+            fi
+          done
+
+  new-cascade:
+    if: github.ref == 'refs/heads/new'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source branch
+        uses: actions/checkout@v4
+        with:
+          ref: new
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Configure git user
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Merge new into develop
+        env:
+          SOURCE: new
+          TARGET: develop
+        run: |
+          set -euo pipefail
+          
+          # Fetch all branches
+          git fetch origin "${SOURCE}" "${TARGET}" || {
+            echo "::error::Failed to fetch branches"
+            exit 1
+          }
+
+          # Check if target branch exists
+          if ! git ls-remote --heads origin "${TARGET}" | grep -q "${TARGET}"; then
+            echo "::error::Branch ${TARGET} does not exist. Cannot merge."
+            exit 1
+          fi
+
+          git checkout -B "${TARGET}" "origin/${TARGET}"
+
+          # Check if merge is needed (skip if target already contains all commits from source)
+          if git merge-base --is-ancestor "origin/${SOURCE}" "origin/${TARGET}"; then
+            echo "Branch ${TARGET} already contains all commits from ${SOURCE}. Skipping merge."
+            exit 0
+          fi
+
+          # Attempt merge
+          if git merge --no-ff "origin/${SOURCE}" -m "chore: sync ${SOURCE} -> ${TARGET}"; then
+            # Push with error handling
+            if git push origin "${TARGET}"; then
+              echo "Merge ${SOURCE} -> ${TARGET} completed successfully."
+            else
+              echo "::error::Failed to push ${TARGET}. Check branch protection rules or permissions."
+              exit 1
+            fi
+          else
+            git merge --abort
+            echo "::error::Conflicts while merging ${SOURCE} into ${TARGET}. Resolve manually."
+            exit 1
+          fi

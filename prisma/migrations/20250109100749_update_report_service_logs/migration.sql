@@ -1,0 +1,5 @@
+-- AlterTable
+ALTER TABLE "report_service_logs" ALTER COLUMN "start_date" DROP NOT NULL,
+ALTER COLUMN "end_date" DROP NOT NULL,
+ALTER COLUMN "status" SET DEFAULT 'RUNNING',
+ALTER COLUMN "type" DROP NOT NULL;

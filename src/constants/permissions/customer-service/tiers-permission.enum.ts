@@ -1,0 +1,7 @@
+enum TiersPermission {
+  GET_CUSTOMER_TIERS = 'GET_CUSTOMER_TIERS',
+  CREATE_CUSTOMER_TIER = 'CREATE_CUSTOMER_TIER',
+  UPDATE_CUSTOMER_TIER = 'UPDATE_CUSTOMER_TIER',
+}
+
+export default TiersPermission;

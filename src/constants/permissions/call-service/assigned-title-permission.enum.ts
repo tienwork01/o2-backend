@@ -1,0 +1,7 @@
+enum AssignedTitlePermission {
+  CREATE_ASSIGNED_TITLE = 'CREATE_ASSIGNED_TITLE',
+  UPDATE_ASSIGNED_TITLE = 'UPDATE_ASSIGNED_TITLE',
+  GET_ASSIGNED_TITLES = 'GET_ASSIGNED_TITLES',
+}
+
+export default AssignedTitlePermission;

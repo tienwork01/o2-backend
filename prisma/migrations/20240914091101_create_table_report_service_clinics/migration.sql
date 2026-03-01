@@ -1,0 +1,32 @@
+-- CreateTable
+CREATE TABLE "report_service_clinic_usages" (
+    "id" SERIAL NOT NULL,
+    "date_created" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "branch_name" TEXT,
+    "branch_id" INTEGER,
+    "order_id" INTEGER,
+    "customer_id" INTEGER NOT NULL,
+    "customer_name" TEXT NOT NULL,
+    "product_service_combo_name" TEXT,
+    "product_service_name" TEXT NOT NULL,
+    "quantity" INTEGER,
+    "created_by_name" TEXT NOT NULL,
+    "created_by_title_name" TEXT,
+    "created_by_title_id" INTEGER,
+    "created_by_id" INTEGER NOT NULL,
+    "average_completion_time" INTEGER,
+    "price" DOUBLE PRECISION,
+    "commission" DOUBLE PRECISION,
+    "commission_rate" DOUBLE PRECISION,
+    "commission_received" DOUBLE PRECISION NOT NULL DEFAULT 0,
+    "rating_star" INTEGER,
+    "rating_note" TEXT,
+    "start_time" TIMESTAMP(3) NOT NULL,
+    "end_time" TIMESTAMP(3) NOT NULL,
+    "time_hours" DOUBLE PRECISION NOT NULL DEFAULT 0,
+    "is_active" BOOLEAN NOT NULL DEFAULT true,
+    "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "report_service_clinic_usages_pkey" PRIMARY KEY ("id")
+);

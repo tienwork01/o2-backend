@@ -1,0 +1,2 @@
+-- AlterEnum
+ALTER TYPE "PermissionNameType" ADD VALUE 'DELETE_SERVICE_IN_SERVICE_WALLET';

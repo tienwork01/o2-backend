@@ -1,0 +1,8 @@
+enum ComplaintPermission {
+  GET_COMPLAINT = 'GET_COMPLAINT',
+  CREATE_COMPLAINT = 'CREATE_COMPLAINT',
+  UPDATE_COMPLAINT = 'UPDATE_COMPLAINT',
+  EXPORT_COMPLAINT = 'EXPORT_COMPLAINT',
+}
+
+export default ComplaintPermission;

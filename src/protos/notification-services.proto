@@ -1,0 +1,81 @@
+
+syntax = "proto3";
+package communication;
+
+import "thirdparty/protovalidate/validate/validate.proto";
+import "google/protobuf/wrappers.proto";
+import "google/protobuf/empty.proto";
+
+service NotificationServices {
+    rpc createSMSNotification (CreateSMSNotificationRequest) returns (CreateSMSNotificationResponse);
+    rpc sendOtpToCustomer (SendOtpToCustomerRequest) returns (google.protobuf.Empty);
+    rpc sendSignatureWarning (SendSignatureWarningRequest) returns (google.protobuf.Empty);
+    rpc getLastNotificationChannelsByAppointmentIds (GetLastNotificationChannelsByAppointmentIdsRequest) returns (GetLastNotificationChannelsByAppointmentIdsResponse);
+}
+
+message CreateSMSNotificationRequest {
+ 
+ User user = 1;
+  Data body = 2;
+
+  message User {
+    int32 platformId = 1;
+    int32 id = 2;
+    string name = 3;
+    string phone = 4;
+  string avatarUrl = 5;
+  repeated int32 branchIds = 6;
+  repeated int32 titleIds = 7;
+  };
+
+  message Data {
+    int32 receiverId = 1;
+    string receiverName = 2;
+    string receiverPhone = 3;
+    string receiverEmail = 4;
+    int32 visitId = 5;
+    string otp = 6;
+    string type = 7;
+  }
+}
+
+message CreateSMSNotificationResponse {
+  int32 id =1;
+} 
+
+message SendOtpToCustomerRequest {
+  int32 platformId = 1;
+  string otpCode = 2;
+  Data data = 4;
+
+  message Data {
+    string phone = 1;
+    string email = 2;
+    string otpDeliveryMethod = 3;
+  }
+}
+
+message SendSignatureWarningRequest {
+  string date = 1;
+  Data data = 2;
+
+  message Data {
+    string phone = 1;
+    string email = 2;
+    string otpDeliveryMethod = 3;
+  }
+}
+
+message GetLastNotificationChannelsByAppointmentIdsRequest {
+  int32 platformId = 1;
+  repeated int32 appointmentIds = 2;
+}
+
+message GetLastNotificationChannelsByAppointmentIdsResponse {
+  repeated NotificationChannel notifications = 1;
+
+  message NotificationChannel {
+    int32 appointmentId = 1;
+    string channel = 2;
+  }
+}

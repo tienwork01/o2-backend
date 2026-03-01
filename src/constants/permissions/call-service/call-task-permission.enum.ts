@@ -1,0 +1,9 @@
+enum CallTaskPermission {
+  CREATE_CALL_TASK = 'CREATE_CALL_TASK',
+  UPDATE_CALL_TASK = 'UPDATE_CALL_TASK',
+  GET_CALL_TASKS = 'GET_CALL_TASKS',
+  GET_CALL_TASK = 'GET_CALL_TASK',
+  EXPORT_CALL_TASKS = 'EXPORT_CALL_TASKS',
+}
+
+export default CallTaskPermission;

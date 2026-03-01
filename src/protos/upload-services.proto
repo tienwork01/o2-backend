@@ -1,0 +1,19 @@
+syntax = "proto3";
+package communication;
+
+import "thirdparty/protovalidate/validate/validate.proto";
+
+service UploadServices {
+  rpc uploadFile(UploadFileRequest) returns (UploadFileResponse);
+}
+
+message UploadFileRequest {
+  string filename = 1;
+  bytes file = 2;
+  string mimetype = 3;
+  string path = 4;
+}
+
+message UploadFileResponse {
+  string result = 1;
+}
